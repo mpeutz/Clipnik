@@ -84,7 +84,7 @@ class Theme {
 		}
 		; SPIKE: with [Advanced] RingRenderer=web the native windows and dialogs take the Knurl colors too, and the
 		; Knurl orange replaces the accent (Windows or custom): the glow is the one Knurl color
-		global ini_ringRenderer
+		global ini_ringRenderer, ini_style
 		if (IsSet(ini_ringRenderer) && ini_ringRenderer = "web") {
 			if dark {
 				p["bg"] := 0x17181C, p["surface"] := 0x1D1F24, p["surfaceAlt"] := 0x2B2E34, p["border"] := 0x3A3E46
@@ -94,6 +94,16 @@ class Theme {
 				p["text"] := 0x1D1F24, p["muted"] := 0x676C75, p["danger"] := 0xD93A3A, p["warn"] := 0xC98A12
 			}
 			accent := dark ? 0xFF7A3D : 0xFF6A2B, Theme.Accent := accent
+			if (IsSet(ini_style) && ini_style = "plate") {   ; Plate: machined aluminium (light) or graphite (dark), orange marker
+				if dark {
+					p["bg"] := 0x1C1D20, p["surface"] := 0x232527, p["surfaceAlt"] := 0x2D2F32, p["border"] := 0x44474C
+					p["text"] := 0xEBECED, p["muted"] := 0x8B8F95
+				} else {
+					p["bg"] := 0xD6D8D9, p["surface"] := 0xE3E4E5, p["surfaceAlt"] := 0xEEEEED, p["border"] := 0xB3B6B9
+					p["text"] := 0x1B1C1E, p["muted"] := 0x686B70, p["danger"] := 0xC42B1C, p["warn"] := 0xB07A00
+				}
+				accent := dark ? 0xFF6A2B : 0xFF5A1F, Theme.Accent := accent
+			}
 		}
 		p["accent"] := Theme.CustomAccent ? accent : Theme.LegibleAccent(accent, dark)
 		p["accentText"] := Theme.Luminance(p["accent"]) > 0.45 ? 0x000000 : 0xFFFFFF

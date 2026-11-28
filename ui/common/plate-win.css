@@ -1,0 +1,125 @@
+/* plate-win.css - the Plate look for the windows that are web pages: History, Channel Organizer, Help and
+   Settings. WebHost adds it after knurl-win.css (and after settings.css) only with [Main] Style=plate, and sets
+   html.plate; Plate keeps html.knurl, so this file is a layer of overrides on the Knurl pages.
+   Tokens are on body (the host's palette is inline on <html>), with the class pair on html so they outrank the
+   Knurl blocks in both modes. Light: machined aluminium and a black core. Dark: graphite and a white core.
+   What is selected flips to the core colour and gets an orange dot. */
+html.plate.dark body, html.plate.light body {
+  --f-display: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+html.plate.dark body {
+  --page: #121314; --desk: #232527; --band: #2d2f32; --band-hi: #36383c; --well: #1a1b1d; --line: #44474c; --hair: rgba(255,255,255,.07);
+  --fg: #ebeced; --soft: #c1c4c8; --kmuted: #8b8f95; --faint: #5f6369;
+  --silver-hi: #ffffff; --silver: #f1f1ef; --silver-lo: #d9dad8; --ink: #121314; --glow: #ff6a2b; --glow-soft: rgba(255,106,43,.3);
+  --edge: #3a3d41; --chrome: #1c1d20; --edge2: #0e0f10; --panel: #202224; --sel: #f1f1ef; --desk-hi: #2e3034; --pill-hi: #f1f1ef; --pill-lo: #f1f1ef;
+  --silver-edge: #f1f1ef; --inset: rgba(0,0,0,.55); --drop: rgba(0,0,0,.55); --rowline: rgba(0,0,0,.25); --khover: rgba(255,255,255,.03);
+  --hatch-a: transparent; --sel-ring: transparent; --bar: rgba(0,0,0,.14); --bevel: rgba(255,255,255,.07);
+  --core: #f1f1ef; --core-fg: #121314; --core-soft: #6b6e73; --core-line: #c9cbcd;
+  --thumb-off: #55585d; --thumb-off2: #45484d;
+  /* settings.css and theme.css names */
+  --muted: var(--kmuted); --hover: var(--khover);
+  --bg: var(--chrome); --surface: var(--desk); --surfaceAlt: var(--well); --border: var(--line); --text: var(--fg);
+  --accent: var(--glow); --accentText: #121314; --danger: #ff5d5d; --mark: rgba(255,106,43,.3);
+  color-scheme: dark;
+}
+html.plate.light body {
+  --page: #c9cbcd; --desk: #e3e4e5; --band: #eeeeed; --band-hi: #fafaf9; --well: #d8d9da; --line: #b3b6b9; --hair: rgba(0,0,0,.09);
+  --fg: #1b1c1e; --soft: #393b3f; --kmuted: #686b70; --faint: #9b9ea2;
+  --silver-hi: #2a2b2e; --silver: #161719; --silver-lo: #0b0b0c; --ink: #f3f3f2; --glow: #ff5a1f; --glow-soft: rgba(255,90,31,.3);
+  --edge: #b9bcbf; --chrome: #d6d8d9; --edge2: #a9acaf; --panel: #dddedf; --sel: #111214; --desk-hi: #f2f2f1; --pill-hi: #111214; --pill-lo: #111214;
+  --silver-edge: #111214; --inset: rgba(0,0,0,.16); --drop: rgba(20,22,26,.28); --rowline: rgba(0,0,0,.07); --khover: rgba(0,0,0,.035);
+  --hatch-a: transparent; --sel-ring: transparent; --bar: rgba(0,0,0,.035); --bevel: rgba(255,255,255,.85);
+  --core: #111214; --core-fg: #f3f3f2; --core-soft: #8f9296; --core-line: #3a3b3e;
+  --thumb-off: #fafaf9; --thumb-off2: #e3e4e4;
+  --muted: var(--kmuted); --hover: var(--khover);
+  --bg: var(--chrome); --surface: var(--desk); --surfaceAlt: var(--well); --border: var(--line); --text: var(--fg);
+  --accent: var(--glow); --accentText: #ffffff; --danger: #c42b1c; --mark: rgba(255,90,31,.28);
+  color-scheme: light;
+}
+
+/* ---------- shared controls (History, Organizer, Help, Settings) ---------- */
+html.plate .search, html.plate .edit, html.plate .inp, html.plate .step, html.plate .hk, html.plate .well { border-radius: 3px; box-shadow: inset 0 1px 2px var(--inset), 0 1px 0 var(--bevel); }
+html.plate .search:focus-within, html.plate .edit:focus, html.plate .inp:focus, html.plate .step:focus-within, html.plate .hk:focus-visible { box-shadow: inset 0 1px 2px var(--inset), 0 0 0 1px var(--glow); }
+html.plate .hk.rec { box-shadow: inset 0 1px 2px var(--inset), 0 0 0 1px var(--glow); }
+html.plate .step button { border-radius: 2px; }
+html.plate .btn { border-radius: 3px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--band-hi), var(--band)); box-shadow: inset 0 1px 0 var(--bevel), 0 1px 0 var(--hair); }
+html.plate .btn:hover { filter: none; background: var(--band-hi); }
+html.plate .btn.primary { color: var(--core-fg); background: var(--core); border-color: var(--core); box-shadow: 0 1px 0 var(--hair); }
+html.plate .btn.primary::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--glow); flex: 0 0 auto; margin-right: 2px; }
+html.plate .btn.primary:hover { filter: brightness(1.15); background: var(--core); }
+html.plate .btn kbd, html.plate kbd { border-radius: 2px; background: var(--band-hi); border-color: var(--line); }
+html.plate .btn.primary kbd, html.plate.light .btn.primary kbd { color: var(--core-fg); background: transparent; border-color: var(--core-soft); }
+html.plate .btn:focus-visible, html.plate .chip:focus-visible, html.plate .tr:focus-visible, html.plate .ch:focus-visible { box-shadow: 0 0 0 1px var(--glow); }
+html.plate .iconbtn { border-radius: 2px; }
+/* chips and segmented controls: square, the chosen one is the core colour with a dot */
+html.plate .chip { border-radius: 2px; }
+html.plate .chip.on, html.plate .search .chip.on, html.plate .seg button.on { color: var(--core-fg); background: var(--core); box-shadow: none; }
+html.plate .seg { border-radius: 3px; padding: 2px; box-shadow: inset 0 1px 2px var(--inset), 0 1px 0 var(--bevel); }
+html.plate .seg .chip, html.plate .seg .chip:first-child, html.plate .seg .chip:last-child, html.plate .seg button { border-radius: 2px; }
+html.plate .seg button.on::before, html.plate .seg .chip.on::before { content: "\25CF  "; color: var(--glow); font-size: 8px; vertical-align: 1px; }
+html.plate .badge, html.plate .badge.kind { border-radius: 2px; background: none; border: 1px solid var(--line); padding: 3px 7px; }
+html.plate .badge.accent { color: var(--core-fg); background: var(--core); border-color: var(--core); }
+/* rocker switch: square track, a sliding plate; on = core-coloured track with the orange LED */
+html.plate .toggle { border-radius: 3px; box-shadow: inset 0 1px 2px var(--inset), 0 1px 0 var(--bevel); }
+html.plate .toggle::after { border-radius: 2px; background: linear-gradient(180deg, var(--thumb-off), var(--thumb-off2)); box-shadow: 0 0 0 1px var(--line), 0 1px 2px var(--inset); }
+html.plate .toggle.on { background: var(--core); }
+html.plate .toggle.on::after { background: linear-gradient(180deg, var(--band-hi), var(--band)); box-shadow: 0 0 0 1px var(--core); }
+html.plate .toggle.on::before { content: ""; position: absolute; left: 8px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--glow); }
+html.plate .toggle.sm.on::before { left: 5px; width: 4px; height: 4px; margin-top: -2px; }
+html.plate .check input, html.plate .card .radio input { border-radius: 2px; box-shadow: inset 0 1px 2px var(--inset), 0 0 0 1px var(--line); }
+html.plate .check input:checked { background: var(--core); box-shadow: 0 0 0 1px var(--core); }
+html.plate .check input:checked::before { border-color: var(--core-fg); }
+html.plate .card .radio input { border-radius: 50%; }
+html.plate .card .radio input:checked { box-shadow: inset 0 0 0 4px var(--core), 0 0 0 1px var(--core); }
+html.plate .card .radio input:checked::before { background: var(--glow); box-shadow: none; }
+html.plate .swatch { box-shadow: 0 0 0 1px var(--edge2), 0 0 0 3px var(--band-hi), 0 0 0 4px var(--line); }
+
+/* ---------- History and Organizer ---------- */
+html.plate .toolbar { background: var(--band); }
+html.plate .table .hdr { background: var(--band); }
+html.plate .tr.sel { background: var(--core); color: var(--core-fg); box-shadow: none; border-bottom-color: var(--core); }
+html.plate .tr.sel .mono, html.plate .tr.sel .badge { color: var(--core-fg); }
+html.plate .tr.sel .dim { color: var(--core-soft); }
+html.plate .tr.sel .badge { border-color: var(--core-soft); background: none; }
+html.plate .tr.sel::before { left: 5px; top: 50%; bottom: auto; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; box-shadow: none; }
+html.plate .tr .thumb { border-radius: 2px; }
+html.plate .preview .body { border-radius: 3px; box-shadow: inset 0 1px 2px var(--inset), 0 1px 0 var(--bevel); }
+html.plate .preview .body.image { background: var(--well); }
+html.plate .preview .body.image img { border-radius: 2px; box-shadow: 0 0 0 1px var(--edge2), 0 8px 18px var(--drop); }
+html.plate .preview .ph { background: var(--band); }
+html.plate .status { letter-spacing: .06em; text-transform: uppercase; font-size: 10.5px; }
+html.plate .channels .ch { border-radius: 3px; }
+html.plate .ch .n { border-radius: 2px; background: var(--band-hi); box-shadow: 0 0 0 1px var(--line), inset 0 -1px 0 var(--hair); }
+html.plate .ch.sel { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); }
+html.plate .ch.sel .n { color: var(--core-fg); background: var(--core); box-shadow: 0 0 0 1px var(--core), 3px 0 0 -1px var(--glow); }
+html.plate .ch.active .name::after { text-shadow: none; }
+html.plate .card { border-radius: 4px; }
+html.plate .card .ch { border-radius: 3px; }
+html.plate .menu { border-radius: 4px; }
+html.plate .menu .mi { border-radius: 2px; }
+html.plate .menu .mi:hover { background: var(--core); color: var(--core-fg); }
+html.plate .menu .mi:hover .k { color: var(--core-soft); }
+html.plate .toast { border-radius: 3px; box-shadow: 0 0 0 1px var(--edge2), 0 10px 24px var(--drop); }
+html.plate ::-webkit-scrollbar-thumb { border-radius: 2px; }
+
+/* ---------- Help ---------- */
+html.plate .help .list button { border-radius: 3px; }
+html.plate .help .list button.on { color: var(--core-fg); background: var(--core); box-shadow: none; }
+html.plate .help .list button.on .count { color: var(--core-soft); }
+html.plate .help .list button.on::before { left: auto; right: 10px; top: 50%; bottom: auto; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; box-shadow: none; }
+html.plate .help .doc h1 { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+html.plate .help .doc table { border-radius: 3px; }
+html.plate .help .doc code, html.plate .help .doc kbd { border-radius: 2px; }
+
+/* ---------- Settings ---------- */
+html.plate .nav a { border-radius: 3px; }
+html.plate .nav a.sel { color: var(--core-fg); background: var(--core); box-shadow: none; }
+html.plate .nav a.sel::before { left: auto; right: 12px; top: 50%; bottom: auto; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; box-shadow: none; }
+html.plate .page h3 { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+html.plate .rules { border-radius: 3px; box-shadow: inset 0 1px 2px var(--inset), 0 1px 0 var(--bevel); }
+html.plate .rules .r.sel { color: var(--core-fg); background: var(--core); }
+html.plate .rules .r.sel::before { left: 4px; top: 50%; bottom: auto; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; box-shadow: none; }
+html.plate .footer { background: linear-gradient(180deg, var(--band), var(--chrome)); }
+html.plate .link:hover { border-bottom-color: var(--glow); }

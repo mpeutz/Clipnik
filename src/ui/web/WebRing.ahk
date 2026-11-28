@@ -34,6 +34,9 @@ class WebRing {
 
 	static Ready() => WebRing.isReady && WebRing.ctrl
 
+	; how far out the drawn ring counts as the ring for hit testing (see Ring_Sizes); 0 = the native band
+	static Reach(k) => WebHost.Style() = "plate" ? Round(186 * k) : 0
+
 	static WindowMode() {
 		global CONFIGURATION_FILE
 		m := 1
@@ -75,6 +78,7 @@ class WebRing {
 		; disabled: a click on the ring must never give the WebView keyboard focus. Ring.ahk reads clicks through
 		; its own ~LButton hotkeys, which a disabled window does not affect.
 		g.Opt("+Disabled")
+		WebOverlay_NoBeep(g.Hwnd)   ; a click on a disabled window would ding (see WebOverlay.ahk)
 
 		dataDir := A_Temp "\Clipnik\wv2"   ; the same folder and options as WebHost: one browser for the ring and the windows
 		DirCreate(dataDir)
@@ -98,13 +102,15 @@ class WebRing {
 		; the page must never take keyboard focus away from the app being pasted into
 		try WebRing.tokens.Push(ctrl.GotFocus(WebRing_GotFocus))
 		WebRing.env := env, WebRing.ctrl := ctrl, WebRing.core := core
-		core.Navigate("https://app.clipnik/ring/index.html")
+		core.Navigate("https://app.clipnik/ring/index.html" WebHost.StyleQuery())   ; ?style=plate: ring.js draws the Plate disc
 	}
 
 	; the window's visible and clickable shape: nothing between opens; the ring disc plus the side list while open
+	; (Plate has no side list: just its disc, which reaches r 186 plus its shadow)
 	static SetRegion(open) {
 		if !WebRing.g
 			return
+		plate := WebHost.Style() = "plate"
 		if (open = "warm") {
 			; one transparent corner pixel: enough for the window to be composited, so the warm-up really draws
 			rgn := DllCall("CreateRectRgn", "Int", 0, "Int", 0, "Int", 1, "Int", 1, "Ptr")
@@ -112,8 +118,11 @@ class WebRing {
 		} else if !open {
 			rgn := DllCall("CreateRectRgn", "Int", 0, "Int", 0, "Int", 0, "Int", 0, "Ptr")
 		} else {
-			k := WebRing.k, cx := WebRing.W / 2, cy := WebRing.H / 2, r := Round(186 * k)
+			k := WebRing.k, cx := WebRing.W / 2, cy := WebRing.H / 2
+			r := Round((plate ? 214 : 186) * k)
 			rgn := DllCall("CreateEllipticRgn", "Int", Round(cx - r), "Int", Round(cy - r), "Int", Round(cx + r), "Int", Round(cy + r), "Ptr")
+		}
+		if (open && !plate) {
 			x0 := WebRing.flip ? 0 : Round(cx + 160 * k), x1 := WebRing.flip ? Round(cx - 160 * k) : WebRing.W
 			list := DllCall("CreateRectRgn", "Int", x0, "Int", Round(cy - 200 * k), "Int", x1, "Int", Round(cy + 200 * k), "Ptr")
 			DllCall("CombineRgn", "Ptr", rgn, "Ptr", rgn, "Ptr", list, "Int", 2)   ; RGN_OR
