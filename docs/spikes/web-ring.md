@@ -9,6 +9,8 @@ It is a measurement branch, not a feature. The native ring stays the default. No
 - **`ui/ring/`** is the Knurl ring from the design kit: staged open, hover glow, level changes and close. It only draws. It never takes input or focus.
 - **`src/ui/web/WebRing.ahk`** hosts that page in its own see-through, always-on-top window that never activates. The window is created at startup and stays loaded. Between opens it has an empty window region, so it is invisible and clicks pass through.
 - **`Ring.ahk`** is unchanged in behaviour. Keys, hit testing, flicks, paging and the picked result all stay in AutoHotkey. With the web renderer on, `Ring.Present` sends each redraw to the page as JSON instead of painting with GDI+.
+- **Warm-up.** Once the page loads, it plays one full open, a few hovers and a close while only one transparent pixel of the window is shown. This pays the first-draw costs (GPU path, glow filters, icon font) before anyone opens the ring. The log says `warm-up done in … ms`, and only then does the web ring take over.
+- **No focus.** The overlay window is disabled, so a click on the ring can't give the page keyboard focus. Clicks are still read by `Ring.ahk`'s own mouse hotkeys.
 - **Fallback.** If the page is not loaded yet when a ring opens, or the overlay failed to start, that open is drawn natively as before.
 
 ## How to run it
@@ -38,7 +40,7 @@ If the ring shows a black or solid box instead of a see-through one, quit, add `
 | Smoothness | `slow (>25 ms)` and `longest gap` on `close` lines | almost no slow frames after the first open |
 | Focus | any `FOCUS:` line | none. Also by hand: type in Notepad, open and pick from the ring, keep typing. The caret must stay put. |
 | Clicks | by hand | a click outside the ring still reaches the app under it, as with the native ring |
-| Memory | `memory:` lines (after load, after the first close, then every 10th) | note the number; the estimate was 60 to 100 MB for the web processes |
+| Memory | `memory:` lines (after load, after the first close, then every 10th) | note the private number; the working set number counts shared pages once per process, so it overstates |
 | Look | by eye | the ring is see-through over any window, with no black box, flicker or white flash on open |
 | Cold path | first ring within 3 s of starting Clipnik | it opens natively and the log shows the web ring taking over afterwards |
 

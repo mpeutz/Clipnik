@@ -22,7 +22,7 @@
 
 class WebRing {
 	static g := "", ctrl := "", core := "", env := "", tokens := []
-	static isReady := false, creating := false, failed := false
+	static isReady := false, creating := false, failed := false, warming := false, warmAt := 0
 	static seq := 0, posts := Map(), pickAt := 0, openSeq := 0, fgAtOpen := 0, closeTimer := ""
 	static W := 0, H := 0, k := 1, flip := false, onScreen := false
 	static openTimes := [], hoverTimes := [], closes := 0
@@ -72,6 +72,9 @@ class WebRing {
 		; shown once, at the top left of the primary screen, and never hidden again: the empty region keeps it
 		; invisible and click-through between opens
 		g.Show("NA x0 y0 w" WebRing.W " h" WebRing.H)
+		; disabled: a click on the ring must never give the WebView keyboard focus. Ring.ahk reads clicks through
+		; its own ~LButton hotkeys, which a disabled window does not affect.
+		g.Opt("+Disabled")
 
 		dataDir := A_Temp "\Clipnik\wv2ring"   ; its own profile: these browser arguments differ from WebHost's
 		DirCreate(dataDir)
@@ -103,7 +106,11 @@ class WebRing {
 	static SetRegion(open) {
 		if !WebRing.g
 			return
-		if !open {
+		if (open = "warm") {
+			; one transparent corner pixel: enough for the window to be composited, so the warm-up really draws
+			rgn := DllCall("CreateRectRgn", "Int", 0, "Int", 0, "Int", 1, "Int", 1, "Ptr")
+			open := false
+		} else if !open {
 			rgn := DllCall("CreateRectRgn", "Int", 0, "Int", 0, "Int", 0, "Int", 0, "Ptr")
 		} else {
 			k := WebRing.k, cx := WebRing.W / 2, cy := WebRing.H / 2, r := Round(186 * k)
@@ -115,6 +122,32 @@ class WebRing {
 		}
 		DllCall("SetWindowRgn", "Ptr", WebRing.g.Hwnd, "Ptr", rgn, "Int", 1)   ; the window owns rgn from here on
 		WebRing.onScreen := open
+	}
+
+	; the page has loaded: play one full open, a few hovers and a close where nobody can see it, so the first real
+	; open does not pay for starting the GPU path, compiling the glow filters and laying out the icon font
+	static Warm() {
+		WebRing.warming := true, WebRing.warmAt := WebRing.Now()
+		WebRing.SetRegion("warm")
+		items := []
+		loop 8
+			items.Push(Map("key", "", "label", "Warm " A_Index, "short", "Warm", "desc", "", "icon", "", "nav", "", "active", 0, "dim", 0))
+		base := Map("page", 1, "pages", 1, "items", items, "title", "", "sub", "", "flip", 0, "dark", Theme.IsDark ? 1 : 0)
+		step := (open, hover) => (d := base.Clone(), d["open"] := open, d["hover"] := hover, WebRing.seq += 1, d["seq"] := WebRing.seq
+			, WebRing.posts[WebRing.seq] := {at: WebRing.Now(), kind: open ? "warm" : "warmhover"}, WebRing.Post("state", d))
+		step(1, -1)
+		loop 4
+			SetTimer(step.Bind(0, A_Index - 1), -(250 + 60 * A_Index))
+		SetTimer(() => WebRing.Post("close", Map("seq", 0)), -650)
+		SetTimer(() => (WebRing.warming ? WebRing.WarmDone("no answer from the page") : 0), -5000)
+	}
+
+	static WarmDone(why := "") {
+		WebRing.warming := false
+		WebRing.SetRegion(false)
+		WebRing.posts := Map(), WebRing.hoverTimes := []
+		WebRing.isReady := true
+		WebRing.Log("warm-up done in " Round(WebRing.Now() - WebRing.warmAt) " ms" (why ? " (" why ")" : "") " - the web ring is ready")
 	}
 
 	; Ring.Pick is starting: remember when, and which window had the focus
@@ -202,7 +235,9 @@ class WebRing {
 				old.Push(k)
 		for k in old
 			WebRing.posts.Delete(k)
-		if (p.kind = "open") {
+		if (p.kind = "warm") {
+			WebRing.Log(Format("warm-up: first frame on screen after {:.1f} ms", d))
+		} else if (p.kind = "open") {
 			total := now - WebRing.pickAt
 			WebRing.openTimes.Push(total)
 			WebRing.Log(Format("open   #{}  ring call -> page drew it: {:.1f} ms  (post -> frame {:.1f} ms)", WebRing.openTimes.Length, total, d))
@@ -247,19 +282,19 @@ class WebRing {
 		try {
 			root := WebRing.core.BrowserProcessId
 			wmi := ComObjGet("winmgmts:")
-			ws := 0, n := 0, seen := Map(root, 1), queue := [root]
-			for p in wmi.ExecQuery("SELECT WorkingSetSize FROM Win32_Process WHERE ProcessId=" root)
-				ws += p.WorkingSetSize, n++
+			ws := 0, pv := 0, n := 0, seen := Map(root, 1), queue := [root]
+			for p in wmi.ExecQuery("SELECT WorkingSetSize, PrivatePageCount FROM Win32_Process WHERE ProcessId=" root)
+				ws += p.WorkingSetSize, pv += p.PrivatePageCount, n++
 			while queue.Length {
 				pid := queue.RemoveAt(1)
-				for p in wmi.ExecQuery("SELECT ProcessId, WorkingSetSize FROM Win32_Process WHERE ParentProcessId=" pid)
+				for p in wmi.ExecQuery("SELECT ProcessId, WorkingSetSize, PrivatePageCount FROM Win32_Process WHERE ParentProcessId=" pid)
 					if !seen.Has(p.ProcessId)
-						seen[p.ProcessId] := 1, queue.Push(p.ProcessId), ws += p.WorkingSetSize, n++
+						seen[p.ProcessId] := 1, queue.Push(p.ProcessId), ws += p.WorkingSetSize, pv += p.PrivatePageCount, n++
 			}
 			self := 0
 			for p in wmi.ExecQuery("SELECT WorkingSetSize FROM Win32_Process WHERE ProcessId=" DllCall("GetCurrentProcessId"))
 				self := p.WorkingSetSize
-			WebRing.Log(Format("memory: ring web processes {} MB in {} processes; Clipnik itself {} MB", Round(ws / 1048576), n, Round(self / 1048576)))
+			WebRing.Log(Format("memory: ring web processes {} MB private ({} MB working set, which counts shared pages once per process) in {} processes; Clipnik itself {} MB", Round(pv / 1048576), Round(ws / 1048576), n, Round(self / 1048576)))
 		} catch as e
 			WebRing.Log("memory: could not read (" e.Message ")")
 	}
@@ -294,8 +329,8 @@ WebRing_Handle(args) {
 	cmd := msg.Has("cmd") ? msg["cmd"] : "", data := msg.Has("data") ? msg["data"] : ""
 	switch cmd {
 		case "ready":
-			WebRing.isReady := true
 			WebRing.Log("page ready")
+			WebRing.Warm()
 			SetTimer(() => WebRing.LogMemory(), -2000)
 		case "frame":
 			if (data is Map && data.Has("seq"))
@@ -307,6 +342,10 @@ WebRing_Handle(args) {
 
 ; the close animation finished (or the fallback timer ran): empty the region unless the ring opened again since
 WebRing_Closed(stats, *) {
+	if WebRing.warming {
+		WebRing.WarmDone()
+		return
+	}
 	if WebRing.closeTimer {
 		SetTimer(WebRing.closeTimer, 0)
 		WebRing.closeTimer := ""
