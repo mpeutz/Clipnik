@@ -94,3 +94,9 @@ html.plate .r.icon.hov { background: none; }
 html.plate .r.icon.hov .kb { box-shadow: 0 0 0 1px var(--glow); color: var(--fg); }
 html.plate .r.icon.on.hov .kb { box-shadow: 0 0 0 1px var(--edge), 0 0 0 2px var(--band-hi), 0 0 0 3px var(--glow); color: var(--core-fg); }
 html.plate .rule, html.plate .sep { background: var(--line); }
+/* a hovered row is the core colour, so everything on it switches to the core's text colours (the head row's
+   title, channel chip and puck kept their plate colours and went unreadable in dark mode) */
+html.plate .r.hov .t, html.plate .r.open .t, html.plate .r.head.hov b { color: var(--core-fg); }
+html.plate .r.head.hov .chip { color: var(--core-fg); border-color: var(--core-soft); }
+html.plate .r.head.hov .knob { background: var(--core-fg); box-shadow: 0 0 0 1px var(--core-soft); }
+html.plate .r.head.hov::before { display: none; }
