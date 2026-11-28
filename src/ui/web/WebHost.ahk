@@ -137,9 +137,14 @@ class WebHost {
 	static StyleQuery() => WebHost.Style() = "plate" ? "?style=plate" : ""
 
 	; adds a stylesheet from ui/ to the page once, with its file time in the URL so a cached page still gets it
-	static SheetJs(id, rel) {
+	static SheetVer(rel) {   ; the file time of a sheet under ui/, "" if it cannot be read
 		v := ""
 		try v := FileGetTime(A_WorkingDir "\ui\" StrReplace(rel, "/", "\"), "M")
+		return v
+	}
+
+	static SheetJs(id, rel) {
+		v := WebHost.SheetVer(rel)
 		return "var " id "=function(){if(!document.head||document.getElementById('" id "'))return;var l=document.createElement('link');l.id='" id "';l.rel='stylesheet';l.href='https://app.clipnik/" rel "?v=" v "';document.head.appendChild(l);};if(document.head)" id "();else document.addEventListener('DOMContentLoaded'," id ",{once:true});"
 	}
 
@@ -165,7 +170,7 @@ class WebHost {
 		if !this.core
 			return
 		this.ctrl.DefaultBackgroundColor := WebHost.Wv2Color(Theme.Palette["surface"])
-		this.Post("theme", Map("vars", Theme.CssVars(), "dark", Theme.IsDark ? 1 : 0, "knurl", WebHost.Knurl(), "plate", WebHost.Style() = "plate" ? 1 : 0))
+		this.Post("theme", Map("vars", Theme.CssVars(), "dark", Theme.IsDark ? 1 : 0, "knurl", WebHost.Knurl(), "plate", WebHost.Style() = "plate" ? ((v := WebHost.SheetVer("common/plate-win.css")) != "" ? v : 1) : 0))
 	}
 
 	; ---------- messaging ----------

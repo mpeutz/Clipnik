@@ -100,7 +100,7 @@ class Theme {
 					p["text"] := 0xEBECED, p["muted"] := 0x8B8F95
 				} else {
 					p["bg"] := 0xD6D8D9, p["surface"] := 0xE3E4E5, p["surfaceAlt"] := 0xEEEEED, p["border"] := 0xB3B6B9
-					p["text"] := 0x1B1C1E, p["muted"] := 0x686B70, p["danger"] := 0xC42B1C
+					p["text"] := 0x1B1C1E, p["muted"] := 0x686B70, p["danger"] := 0xC42B1C, p["warn"] := 0xB07A00
 				}
 				accent := dark ? 0xFF6A2B : 0xFF5A1F, Theme.Accent := accent
 			}

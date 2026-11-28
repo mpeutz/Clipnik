@@ -192,7 +192,7 @@ class WebSettings {
 		p["pick"] := TXT.SET_pick
 		pos := WebSettings.Row("pos", "pos", TXT.SET_pinnedPosition, TXT.SET_pinnedHint)
 		pos["x"] := "" ini_pstMode_X, pos["y"] := "" ini_pstMode_Y, pos["btn"] := TXT.SET_useCursor
-		rows := [WebSettings.Choice("Style", TXT.SET_style, [["classic", TXT.SET_styleClassic], ["knurl", TXT.SET_styleKnurl], ["plate", TXT.SET_stylePlate]], (ini_style = "knurl" || ini_style = "plate") ? ini_style : "classic", TXT.SET_styleHint)
+		rows := [WebSettings.Choice("Style", TXT.SET_style, [["classic", TXT.SET_styleClassic], ["knurl", TXT.SET_styleKnurl], ["plate", TXT.SET_stylePlate]], ini_style = "plate" ? "plate" : ini_style = "knurl" ? "knurl" : "classic", TXT.SET_styleHint)
 			, WebSettings.Choice("Theme", TXT.SET_theme, [["system", TXT.SET_theme_system], ["dark", TXT.SET_theme_dark], ["light", TXT.SET_theme_light]], themes.Has(ini_theme) ? ini_theme : "system")
 			, p
 			, WebSettings.Choice("MenuStyle", TXT.SET_menuStyle, [["ring", TXT.SET_menuRing], ["list", TXT.SET_menuList]], ini_menuStyle = "list" ? "list" : "ring", TXT.SET_menuStyleHint)

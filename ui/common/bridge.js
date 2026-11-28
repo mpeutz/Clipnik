@@ -27,8 +27,9 @@
     document.documentElement.classList.toggle("light", !t.dark);
     if ("knurl" in t) document.documentElement.classList.toggle("knurl", !!t.knurl);   // SPIKE: Knurl look with RingRenderer=web
     if ("plate" in t) document.documentElement.classList.toggle("plate", !!t.plate);   // Plate: Knurl pages plus plate-win.css
-    if (t.plate && !document.getElementById("plate_css")) {   // normally added by the host's document script already
-      const l = document.createElement("link"); l.id = "plate_css"; l.rel = "stylesheet"; l.href = "../common/plate-win.css"; document.head.appendChild(l);
+    // t.plate is the sheet's file time (or 1): the link is normally added by the host's document script already
+    if (t.plate && !document.getElementById("plate_css")) {
+      const l = document.createElement("link"); l.id = "plate_css"; l.rel = "stylesheet"; l.href = "../common/plate-win.css" + (t.plate === 1 || t.plate === true ? "" : "?v=" + t.plate); document.head.appendChild(l);
     }
   });
   // the overlay pages (ring, card, toasts, tray) are opened with ?style=plate when the Plate style is in use

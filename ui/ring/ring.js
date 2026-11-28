@@ -165,7 +165,7 @@
       <radialGradient id="pl-disc" cx="42%" cy="30%" r="80%"><stop offset="0" stop-color="${C.disc0}"/><stop offset="1" stop-color="${C.disc1}"/></radialGradient>
       <linearGradient id="pl-w" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="${C.w0}"/><stop offset="1" stop-color="${C.w1}"/></linearGradient>
       <radialGradient id="pl-screw" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="${C.screw0}"/><stop offset="1" stop-color="${C.screw1}"/></radialGradient>
-      <filter id="pl-sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity="${C.sh}"/></filter>
+      <filter id="pl-sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity="${C.sh}"/></filter>
       <path id="pl-top" d="M-172 0 A172 172 0 0 1 172 0"/><path id="pl-bot" d="M-178 0 A178 178 0 0 0 178 0"/></defs>`);
     // the disc: rim, engraved rings, tick scale, printed type, screws and vent slots
     o.push(`<g${discT}>`);
@@ -210,7 +210,8 @@
     o.push(`<circle r="${HUB + 2}" fill="${C.core}"/><circle r="${HUB - 5}" fill="none" stroke="${C.coreLine}"/>`);
     o.push(`<g transform="rotate(${f(a * .35)})"><path d="${arcP(HUB - 9, 200, 250)}" stroke="${C.coreSub}" fill="none"/><path d="${arcP(HUB - 9, 20, 70)}" stroke="${C.coreSub}" fill="none"/></g>`);
     o.push(`<g id="pl-led" opacity="${ledAt(s.vis, s.time)}"><circle cx="0" cy="-30" r="5" fill="${C.mark}" opacity=".25"/><circle cx="0" cy="-30" r="2.4" fill="${C.mark}"/></g>`);
-    const title = String(s.title || "").toUpperCase(), tt = title.length > 12 ? (s.hot && s.hot.short ? String(s.hot.short).toUpperCase() : title).slice(0, 12) : title;
+    const title = String(s.title || "").toUpperCase(), pick = title.length > 12 && s.hot && s.hot.short ? String(s.hot.short).toUpperCase() : title;
+    const tt = pick.length > 12 ? pick.slice(0, 11) + "…" : pick;
     o.push(T(0, 3, tt, `fill="${C.coreFg}" font-family="${PF}" font-size="${tt.length > 9 ? 10 : 12}" font-weight="700" letter-spacing=".6" text-anchor="middle"`));
     const read = s.hot ? String(s.hover + 1).padStart(2, "0") + (s.hot.nav || !s.hot.key ? "" : " · " + s.hot.key) : String(s.page).padStart(2, "0") + " / " + String(s.pages).padStart(2, "0");
     o.push(T(0, 17, read, `fill="${C.coreSub}" font-family="${PM}" font-size="8.6" letter-spacing=".6" text-anchor="middle"`));

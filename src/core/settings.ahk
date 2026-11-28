@@ -87,7 +87,7 @@ load_Settings(all := false) {
 	; ui/common/plate-win.css, and its own ring drawing). Read once per run: the web overlays are set up at startup, so a change
 	; takes effect after a restart. Without a Style line the older [Advanced] RingRenderer=web still means Knurl.
 	if !IsSet(ini_style) || ini_style = "" {
-		ini_style := IniRead(CONFIGURATION_FILE, "Main", "Style", "")
+		ini_style := StrLower(Trim(IniRead(CONFIGURATION_FILE, "Main", "Style", "")))
 		if (ini_style != "classic" && ini_style != "knurl" && ini_style != "plate")
 			ini_style := IniRead(CONFIGURATION_FILE, "Advanced", "RingRenderer", "native") = "web" ? "knurl" : "classic"
 		ini_ringRenderer := (ini_style = "knurl" || ini_style = "plate") ? "web" : "native"

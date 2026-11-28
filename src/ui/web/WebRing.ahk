@@ -34,6 +34,9 @@ class WebRing {
 
 	static Ready() => WebRing.isReady && WebRing.ctrl
 
+	; how far out the drawn ring counts as the ring for hit testing (see Ring_Sizes); 0 = the native band
+	static Reach(k) => WebHost.Style() = "plate" ? Round(186 * k) : 0
+
 	static WindowMode() {
 		global CONFIGURATION_FILE
 		m := 1
