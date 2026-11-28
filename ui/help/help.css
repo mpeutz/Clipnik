@@ -100,3 +100,11 @@
   background: var(--accent);
   color: var(--accentText);
 }
+/* a short notice at the top of a translated topic (for example, which pages are translated) */
+.help .doc .note {
+  border-left: 3px solid var(--accent);
+  background: var(--surfaceAlt);
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+  margin: 0 0 16px;
+}
