@@ -636,7 +636,7 @@ class Hud {
 		try
 			Hotkey(t, fn, opt)
 		catch
-			MsgBox("It looks like the hotkey " t " doesn't exist ? `nRefer to troubleshooting page in help file.", "Clipnik Warning", 16)
+			MsgBox(StrReplace(TXT.TIP_hotkeyMissing, "%1", t), PROGNAME, 16)
 	}
 
 	static KeyPressed(ThisHotkey := "", *) {

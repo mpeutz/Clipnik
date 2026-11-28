@@ -786,3 +786,9 @@ HLP_shortcut = Shortcut
 HLP_description = Description
 HLP_notAvailable = Not available in this build
 HLP_everyClip = Every clip
+
+;======
+;2026-11 translation pass
+;======
+
+TIP_hotkeyMissing = It looks like the hotkey %1 does not exist. See the Troubleshooting page in Help.
