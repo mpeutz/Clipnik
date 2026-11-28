@@ -277,26 +277,49 @@ class WebRing {
 		return a[idx]
 	}
 
-	; working set of the ring's browser process and all its children (renderer, GPU, utility)
+	; memory of the ring's browser process and all its children (renderer, GPU, utility). Plain API calls, no WMI:
+	; a WMI query pumps messages for seconds, and the page's messages were handled in the middle of it.
 	static LogMemory() {
+		t0 := WebRing.Now()
 		try {
 			root := WebRing.core.BrowserProcessId
-			wmi := ComObjGet("winmgmts:")
-			ws := 0, pv := 0, n := 0, seen := Map(root, 1), queue := [root]
-			for p in wmi.ExecQuery("SELECT WorkingSetSize, PrivatePageCount FROM Win32_Process WHERE ProcessId=" root)
-				ws += p.WorkingSetSize, pv += p.PrivatePageCount, n++
-			while queue.Length {
-				pid := queue.RemoveAt(1)
-				for p in wmi.ExecQuery("SELECT ProcessId, WorkingSetSize, PrivatePageCount FROM Win32_Process WHERE ParentProcessId=" pid)
-					if !seen.Has(p.ProcessId)
-						seen[p.ProcessId] := 1, queue.Push(p.ProcessId), ws += p.WorkingSetSize, pv += p.PrivatePageCount, n++
+			parent := Map()
+			snap := DllCall("CreateToolhelp32Snapshot", "UInt", 2, "UInt", 0, "Ptr")   ; TH32CS_SNAPPROCESS
+			pe := Buffer(568, 0), NumPut("UInt", 568, pe)
+			ok := DllCall("Process32FirstW", "Ptr", snap, "Ptr", pe)
+			while ok {
+				parent[NumGet(pe, 8, "UInt")] := NumGet(pe, 32, "UInt")
+				ok := DllCall("Process32NextW", "Ptr", snap, "Ptr", pe)
 			}
-			self := 0
-			for p in wmi.ExecQuery("SELECT WorkingSetSize FROM Win32_Process WHERE ProcessId=" DllCall("GetCurrentProcessId"))
-				self := p.WorkingSetSize
-			WebRing.Log(Format("memory: ring web processes {} MB private ({} MB working set, which counts shared pages once per process) in {} processes; Clipnik itself {} MB", Round(pv / 1048576), Round(ws / 1048576), n, Round(self / 1048576)))
+			DllCall("CloseHandle", "Ptr", snap)
+			tree := Map(root, 1), grew := true
+			while grew {
+				grew := false
+				for pid, ppid in parent
+					if (!tree.Has(pid) && tree.Has(ppid))
+						tree[pid] := 1, grew := true
+			}
+			ws := 0, pv := 0, n := 0
+			for pid in tree
+				if WebRing.ProcMem(pid, &w, &v)
+					ws += w, pv += v, n++
+			WebRing.ProcMem(DllCall("GetCurrentProcessId"), &self, &selfPv)
+			WebRing.Log(Format("memory: ring web processes {} MB private ({} MB working set, which counts shared pages once per process) in {} processes; Clipnik itself {} MB  [read in {:.0f} ms]", Round(pv / 1048576), Round(ws / 1048576), n, Round(self / 1048576), WebRing.Now() - t0))
 		} catch as e
 			WebRing.Log("memory: could not read (" e.Message ")")
+	}
+
+	static ProcMem(pid, &ws, &priv) {
+		ws := 0, priv := 0
+		h := DllCall("OpenProcess", "UInt", 0x1000, "Int", 0, "UInt", pid, "Ptr")   ; PROCESS_QUERY_LIMITED_INFORMATION
+		if !h
+			return false
+		pmc := Buffer(80, 0), NumPut("UInt", 80, pmc)   ; PROCESS_MEMORY_COUNTERS_EX
+		ok := DllCall("K32GetProcessMemoryInfo", "Ptr", h, "Ptr", pmc, "UInt", 80)
+		DllCall("CloseHandle", "Ptr", h)
+		if ok
+			ws := NumGet(pmc, 16, "UPtr"), priv := NumGet(pmc, 72, "UPtr")
+		return ok
 	}
 
 	; a failure while the ring is in use: log it with where it happened, and stop using the web ring this run
@@ -308,10 +331,18 @@ class WebRing {
 	}
 
 	static Log(text) {
-		try {
-			DirCreate(A_Temp "\Clipnik")
-			FileAppend(FormatTime(, "HH:mm:ss") " " text "`n", A_Temp "\Clipnik\webring.log")
+		static lost := 0
+		line := FormatTime(, "HH:mm:ss") " " text "`n"
+		try DirCreate(A_Temp "\Clipnik")
+		loop 3 {
+			try {
+				FileAppend((lost ? FormatTime(, "HH:mm:ss") " (" lost " earlier lines could not be written)`n" : "") line, A_Temp "\Clipnik\webring.log", "UTF-8-RAW")
+				lost := 0
+				return
+			}
+			Sleep(15)
 		}
+		lost += 1   ; the file is held open elsewhere; say so on the next line that gets through
 	}
 }
 
