@@ -1,0 +1,52 @@
+# Spike: the ring as a web overlay
+
+This spike answers one question: can a WebView2 page draw the action ring and the format ring fast enough to feel as instant as today's GDI+ ring? If it can, the plan is option C from the stack comparison: keep the AutoHotkey core and move the UI to web pages.
+
+It is a measurement branch, not a feature. The native ring stays the default. Nothing changes unless `RingRenderer=web` is set.
+
+## What was built
+
+- **`ui/ring/`** is the Knurl ring from the design kit: staged open, hover glow, level changes and close. It only draws. It never takes input or focus.
+- **`src/ui/web/WebRing.ahk`** hosts that page in its own see-through, always-on-top window that never activates. The window is created at startup and stays loaded. Between opens it has an empty window region, so it is invisible and clicks pass through.
+- **`Ring.ahk`** is unchanged in behaviour. Keys, hit testing, flicks, paging and the picked result all stay in AutoHotkey. With the web renderer on, `Ring.Present` sends each redraw to the page as JSON instead of painting with GDI+.
+- **Fallback.** If the page is not loaded yet when a ring opens, or the overlay failed to start, that open is drawn natively as before.
+
+## How to run it
+
+1. Quit Clipnik.
+2. In `settings.ini`, under `[Advanced]`, add:
+
+   ```ini
+   RingRenderer=web
+   RingTimingLog=1
+   ```
+
+3. Start Clipnik and wait about 3 seconds for the overlay to preload.
+4. Use the rings as normal: Action Mode (Ctrl+Shift+A by default), and Z in paste mode for the format ring.
+5. Read `%TEMP%\Clipnik\webring.log`.
+
+To compare with the native ring, set `RingRenderer=native` but keep `RingTimingLog=1`, restart, and repeat. The log then gets `native open` lines.
+
+If the ring shows a black or solid box instead of a see-through one, quit, add `WebRingWindow=2` under `[Advanced]` and try again. This switches to the second way of making the window see-through, and the log names the mode in use.
+
+## What to check
+
+| Check | Where | Pass |
+| --- | --- | --- |
+| Open time | `open #n ... ring call -> page drew it` lines, and the running median and p95 on `close` lines | median under 35 ms, p95 under 50 ms (native is typically 5 to 15 ms) |
+| Hover response | `hover updates: median / worst` on `close` lines | median under 20 ms |
+| Smoothness | `slow (>25 ms)` and `longest gap` on `close` lines | almost no slow frames after the first open |
+| Focus | any `FOCUS:` line | none. Also by hand: type in Notepad, open and pick from the ring, keep typing. The caret must stay put. |
+| Clicks | by hand | a click outside the ring still reaches the app under it, as with the native ring |
+| Memory | `memory:` lines (after load, after the first close, then every 10th) | note the number; the estimate was 60 to 100 MB for the web processes |
+| Look | by eye | the ring is see-through over any window, with no black box, flicker or white flash on open |
+| Cold path | first ring within 3 s of starting Clipnik | it opens natively and the log shows the web ring taking over afterwards |
+
+The open time is measured from the moment `Ring.Pick` starts to the moment the page reports that the frame has been on screen for two animation frames. It does not include the time from the key press to `Ring.Pick`, which is the same for both renderers.
+
+## Known limits of the spike
+
+- Only the ring is ported. The paste card, toasts and Settings are untouched.
+- The window is sized once at startup. Moving to a monitor with a different scale needs a restart.
+- The page uses the Knurl accent (orange) and follows light or dark from Clipnik's theme, but not a custom accent.
+- The ring's browser has its own profile (`%TEMP%\Clipnik\wv2ring`), so it runs as a separate set of processes from History and Organizer. A real build would share one.

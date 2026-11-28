@@ -136,7 +136,7 @@ global ini_MaxHistory := "", ini_ImageDaysToStore := ""
 		, chOrg_K := "", ini_startSearch := "", ini_revFormat2def := "", ini_pstMode_X := "", ini_pstMode_Y := "", ini_HisCloseOnInstaPaste := "", history_K := "", ini_ram_flush := "", ini_winClipjump := 1
 		, ini_monitorClipboard := 0, channel_K := "", pitswap_K := "", ini_Version := ""
 		, ini_theme := "system", ini_accent := "", ini_toastPosition := "cursor", ini_menuStyle := "ring", ini_respectExclusion := 1, ini_searchUsesWindow := 0
-		, ini_showPastingTip := 0, ini_instapasteWritesClipboard := 0, ini_winForPasteMode := 0, ini_priority := "N", IGNORE_GROUP := "ignoreGroup", ini_prewarmWebViews := 1, ini_trayMenu := "card"
+		, ini_showPastingTip := 0, ini_instapasteWritesClipboard := 0, ini_winForPasteMode := 0, ini_priority := "N", IGNORE_GROUP := "ignoreGroup", ini_prewarmWebViews := 1, ini_ringRenderer := "native", ini_trayMenu := "card"
 global ini_limitMaxClips := "", ini_KeepSession := ""
 global new_limitMaxClips := "", new_MaxClips := "", new_Threshold := "", new_Quality := "", new_startSearch := "", new_revFormat2def := "", new_copyBeep := ""
 	, new_IsMessage := "", new_KeepSession := "", new_PreserveClipPos := "", new_winClipjump := "", new_default_pformat := "", new_DaysToStore := "", new_IsImageStored := ""
@@ -242,6 +242,9 @@ Hud.Init()
 ClipExclusion.Init()
 if ini_prewarmWebViews
 	SetTimer(WebHost_Prewarm, -3000)
+Ring.Renderer := WebRing         ; SPIKE: the web ring, used only with [Advanced] RingRenderer=web
+if (ini_ringRenderer = "web")      ; SPIKE: load the web ring before its first use
+	SetTimer(WebRing_Prewarm, -1500)
 TrayCard.Init()
 
 loop
@@ -2225,6 +2228,7 @@ Receive_WM_COPYDATA(wParam, lParam, *) {
 #Include %A_ScriptDir%\lib\vendor\WebView2\WebView2.ahk
 #Include %A_ScriptDir%\lib\vendor\JSON.ahk
 #Include %A_ScriptDir%\src\ui\web\WebHost.ahk
+#Include %A_ScriptDir%\src\ui\web\WebRing.ahk
 #Include %A_ScriptDir%\src\ui\web\HistoryWin.ahk
 #Include %A_ScriptDir%\src\ui\web\HelpWin.ahk
 #Include %A_ScriptDir%\lib\pluginManager.ahk

@@ -1,0 +1,316 @@
+; WebRing.ahk - SPIKE: draws the action ring and the paste-mode format ring as a web page (ui/ring/) in a
+; see-through overlay, to measure whether a WebView2 ring can feel as instant as the GDI+ one.
+;
+; Turned on with [Advanced] RingRenderer=web in ClipnikCustom.ini; the default stays the native ring.
+; Ring.ahk keeps everything that matters for behaviour: keys, hit testing, paging, flicks and the result.
+; This file only replaces Ring.Present: it forwards each redraw to the page as JSON.
+;
+;   WebRing.Enabled()      RingRenderer=web and the WebView2 runtime is there
+;   WebRing.Ready()        the page is loaded and can draw now (else Ring.ahk draws natively for that open)
+;   WebRing.Prewarm()      creates the overlay and loads the page while nothing is on screen
+;   WebRing.Open() / Present(st, cx, cy, page, pages) / Close()
+;
+; The overlay stays loaded and shown for the life of the process, with an empty window region between opens:
+; nothing is visible and every click passes through, but the page is never hidden, so Chromium never
+; throttles it and the first frame of an open is drawn by an already-running page.
+;
+; Window modes ([Advanced] WebRingWindow), both see-through over the desktop:
+;   1  WS_EX_NOREDIRECTIONBITMAP: the window has no GDI surface, only the WebView's own composition (default)
+;   2  DwmExtendFrameIntoClientArea over the whole window, black client area
+;
+; Timing, focus and memory go to %TEMP%\Clipnik\webring.log (see docs/spikes/web-ring.md).
+
+class WebRing {
+	static g := "", ctrl := "", core := "", env := "", tokens := []
+	static ready := false, creating := false, failed := false
+	static seq := 0, posts := Map(), pickAt := 0, openSeq := 0, fgAtOpen := 0, closeTimer := ""
+	static W := 0, H := 0, k := 1, flip := false, onScreen := false
+	static openTimes := [], hoverTimes := [], closes := 0
+
+	static Enabled() {
+		global ini_ringRenderer
+		return (IsSet(ini_ringRenderer) && ini_ringRenderer = "web") && WebHost.Available()
+	}
+
+	static Ready() => WebRing.ready && WebRing.ctrl
+
+	static WindowMode() {
+		global CONFIGURATION_FILE
+		m := 1
+		try m := Integer(IniRead(CONFIGURATION_FILE, "Advanced", "WebRingWindow", 1))
+		return m = 2 ? 2 : 1
+	}
+
+	static Prewarm() {
+		if (!WebRing.Enabled() || WebRing.ctrl || WebRing.creating || WebRing.failed)
+			return
+		t := WebRing.Now()
+		WebRing.creating := true
+		try {
+			WebRing.Build()
+			WebRing.Log("prewarm: overlay created in " Round(WebRing.Now() - t) " ms (window mode " WebRing.WindowMode() ")")
+		} catch as e {
+			WebRing.failed := true
+			WebRing.Log("prewarm FAILED: " e.Message " (" e.File ":" e.Line ") - falling back to the native ring")
+		}
+		WebRing.creating := false
+	}
+
+	static Build() {
+		k := Theme.Scale, WebRing.k := k
+		WebRing.W := Round(720 * k), WebRing.H := Round(440 * k)
+		mode := WebRing.WindowMode()
+		; never activated (WS_EX_NOACTIVATE), no taskbar button, above everything; mode 1 has no GDI surface
+		ex := "+E0x08000000" (mode = 1 ? " +E0x00200000" : "")
+		g := Gui("-Caption +AlwaysOnTop +ToolWindow -DPIScale " ex " +Owner" A_ScriptHwnd, "Clipnik_WebRing")
+		if (mode = 2) {
+			g.BackColor := "000000"
+			margins := Buffer(16, 0xFF)   ; all four margins -1: the glass covers the whole window
+			DllCall("dwmapi\DwmExtendFrameIntoClientArea", "Ptr", g.Hwnd, "Ptr", margins)
+		}
+		WebRing.g := g
+		WebRing.SetRegion(false)
+		; shown once, at the top left of the primary screen, and never hidden again: the empty region keeps it
+		; invisible and click-through between opens
+		g.Show("NA x0 y0 w" WebRing.W " h" WebRing.H)
+
+		dataDir := A_Temp "\Clipnik\wv2ring"   ; its own profile: these browser arguments differ from WebHost's
+		DirCreate(dataDir)
+		opts := {AdditionalBrowserArguments: "--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding"}
+		env := WebView2.CreateEnvironmentAsync(opts, dataDir, "", A_WorkingDir "\lib\vendor\WebView2\WebView2Loader.dll").await()
+		ctrl := env.CreateCoreWebView2ControllerAsync(g.Hwnd).await()
+		ctrl.DefaultBackgroundColor := 0              ; {A,R,G,B} all zero: fully transparent
+		try ctrl.ShouldDetectMonitorScaleChanges := false
+		try ctrl.RasterizationScale := k              ; 1 CSS px = k physical px, so the 720x440 page fills the window
+		ctrl.Fill()
+		ctrl.IsVisible := true
+		core := ctrl.CoreWebView2
+		s := core.Settings
+		s.AreDefaultContextMenusEnabled := false
+		s.IsStatusBarEnabled := false
+		s.IsZoomControlEnabled := false
+		s.AreDevToolsEnabled := !A_IsCompiled
+		s.AreHostObjectsAllowed := false
+		core.SetVirtualHostNameToFolderMapping("app.clipnik", A_WorkingDir "\ui", 1)
+		core.SetVirtualHostNameToFolderMapping("icons.clipnik", A_WorkingDir "\icons", 1)
+		WebRing.tokens.Push(core.WebMessageReceived(WebRing_OnMessage))
+		; the page must never take keyboard focus away from the app being pasted into
+		try WebRing.tokens.Push(ctrl.GotFocus(WebRing_GotFocus))
+		WebRing.env := env, WebRing.ctrl := ctrl, WebRing.core := core
+		core.Navigate("https://app.clipnik/ring/index.html")
+	}
+
+	; the window's visible and clickable shape: nothing between opens; the ring disc plus the side list while open
+	static SetRegion(open) {
+		if !WebRing.g
+			return
+		if !open {
+			rgn := DllCall("CreateRectRgn", "Int", 0, "Int", 0, "Int", 0, "Int", 0, "Ptr")
+		} else {
+			k := WebRing.k, cx := WebRing.W / 2, cy := WebRing.H / 2, r := Round(186 * k)
+			rgn := DllCall("CreateEllipticRgn", "Int", Round(cx - r), "Int", Round(cy - r), "Int", Round(cx + r), "Int", Round(cy + r), "Ptr")
+			x0 := WebRing.flip ? 0 : Round(cx + 160 * k), x1 := WebRing.flip ? Round(cx - 160 * k) : WebRing.W
+			list := DllCall("CreateRectRgn", "Int", x0, "Int", Round(cy - 200 * k), "Int", x1, "Int", Round(cy + 200 * k), "Ptr")
+			DllCall("CombineRgn", "Ptr", rgn, "Ptr", rgn, "Ptr", list, "Int", 2)   ; RGN_OR
+			DllCall("DeleteObject", "Ptr", list)
+		}
+		DllCall("SetWindowRgn", "Ptr", WebRing.g.Hwnd, "Ptr", rgn, "Int", 1)   ; the window owns rgn from here on
+		WebRing.onScreen := open
+	}
+
+	; Ring.Pick is starting: remember when, and which window had the focus
+	static Open() {
+		WebRing.pickAt := WebRing.Now()
+		WebRing.fgAtOpen := DllCall("GetForegroundWindow", "Ptr")
+		WebRing.openSeq := 0
+		if WebRing.closeTimer {
+			SetTimer(WebRing.closeTimer, 0)
+			WebRing.closeTimer := ""
+		}
+	}
+
+	; one redraw of Ring.ahk: st is Ring.State(); (cx, cy) the ring's centre in screen pixels
+	static Present(st, cx, cy, page, pages) {
+		global TXT
+		first := !WebRing.onScreen || !WebRing.openSeq
+		if first {
+			Theme.WorkAreaAt(cx, cy, &l, &t, &r, &b)
+			WebRing.flip := cx + 360 * WebRing.k > r
+			x := Round(cx - WebRing.W / 2), y := Round(cy - WebRing.H / 2)
+			; SWP_NOSIZE | SWP_NOACTIVATE, HWND_TOPMOST: move and re-claim the top of the z-order without focus
+			DllCall("SetWindowPos", "Ptr", WebRing.g.Hwnd, "Ptr", -1, "Int", x, "Int", y, "Int", 0, "Int", 0, "UInt", 0x0011)
+			WebRing.ctrl.NotifyParentWindowPositionChanged()
+		}
+		items := []
+		for it in st.items {
+			isNav := it.HasProp("nav")
+			m := Map("key", isNav ? "" : it.key, "label", isNav ? Ring.NavLabel(it.nav) : it.label
+				, "short", isNav ? Ring.NavLabel(it.nav) : Ring.Short(it)
+				, "desc", isNav ? (it.nav = "more" ? TXT.RNG_moreDesc : TXT.RNG_backDesc) : (it.HasProp("desc") ? it.desc : "")
+				, "icon", it.HasProp("icon") ? it.icon : "", "nav", isNav ? it.nav : ""
+				, "active", (it.HasProp("active") && it.active) ? 1 : 0, "dim", (it.HasProp("dim") && it.dim) ? 1 : 0)
+			items.Push(m)
+		}
+		WebRing.seq += 1
+		data := Map("seq", WebRing.seq, "open", first ? 1 : 0, "page", page, "pages", pages, "hover", st.hover
+			, "items", items, "title", st.hubTitle, "sub", st.hubSub, "flip", WebRing.flip ? 1 : 0, "dark", Theme.IsDark ? 1 : 0)
+		WebRing.posts[WebRing.seq] := {at: WebRing.Now(), kind: first ? "open" : "update"}
+		if first
+			WebRing.openSeq := WebRing.seq
+		WebRing.Post("state", data)
+		if first
+			WebRing.SetRegion(true)
+	}
+
+	; Ring.Pick has returned: play the close animation; the region empties when the page says it is done
+	static Close() {
+		if !WebRing.ctrl
+			return
+		WebRing.seq += 1
+		WebRing.posts[WebRing.seq] := {at: WebRing.Now(), kind: "close"}
+		WebRing.Post("close", Map("seq", WebRing.seq))
+		WebRing.openSeq := 0
+		; fallback in case the page never answers
+		WebRing.closeTimer := WebRing_Closed.Bind(Map("frames", -1))
+		SetTimer(WebRing.closeTimer, -700)
+		fg := WebRing.fgAtOpen
+		SetTimer(() => WebRing.CheckFocus(fg), -60)
+	}
+
+	static CheckFocus(fg) {
+		now := DllCall("GetForegroundWindow", "Ptr")
+		if (fg && now != fg)
+			WebRing.Log("FOCUS: the foreground window changed while the ring was open (" Format("0x{:X}", fg) " -> " Format("0x{:X}", now) " " WinGetTitleSafe(now) ")")
+	}
+
+	static Post(cmd, data) {
+		s := JSON.stringify(Map("cmd", cmd, "data", data), 0)
+		WebRing.core.PostWebMessageAsJson(s)
+	}
+
+	; ---------- measuring ----------
+
+	static Now() => Ring.Ms()
+
+	static OnFrame(seq) {
+		if !WebRing.posts.Has(seq)
+			return
+		p := WebRing.posts.Delete(seq), now := WebRing.Now(), d := now - p.at
+		; the page acknowledges only the latest state; older ones it merged are dropped unmeasured
+		old := []
+		for k in WebRing.posts
+			if (k < seq)
+				old.Push(k)
+		for k in old
+			WebRing.posts.Delete(k)
+		if (p.kind = "open") {
+			total := now - WebRing.pickAt
+			WebRing.openTimes.Push(total)
+			WebRing.Log(Format("open   #{}  ring call -> page drew it: {:.1f} ms  (post -> frame {:.1f} ms)", WebRing.openTimes.Length, total, d))
+		} else if (p.kind = "update") {
+			WebRing.hoverTimes.Push(d)
+		}
+	}
+
+	static OnClosed(stats) {
+		WebRing.closes += 1
+		h := WebRing.hoverTimes
+		line := "close  #" WebRing.closes
+		if (stats.Has("frames") && stats["frames"] >= 0)
+			line .= "  frames " stats["frames"] "  slow (>25 ms) " stats["slow"] "  longest gap " stats["maxGap"] " ms"
+		if h.Length
+			line .= Format("  hover updates {}: median {:.1f} ms, worst {:.1f} ms", h.Length, WebRing.Pct(h, 50), WebRing.Pct(h, 100))
+		WebRing.hoverTimes := []
+		if (WebRing.openTimes.Length >= 2)
+			line .= Format("  | opens so far {}: median {:.1f} ms, p95 {:.1f} ms", WebRing.openTimes.Length, WebRing.Pct(WebRing.openTimes, 50), WebRing.Pct(WebRing.openTimes, 95))
+		WebRing.Log(line)
+		if (WebRing.closes = 1 || Mod(WebRing.closes, 10) = 0)
+			SetTimer(() => WebRing.LogMemory(), -500)
+	}
+
+	static Pct(arr, p) {
+		a := []
+		for v in arr
+			a.Push(v)
+		; insertion sort: these lists are short
+		loop a.Length - 1 {
+			i := A_Index + 1, v := a[i], j := i - 1
+			while (j >= 1 && a[j] > v)
+				a[j + 1] := a[j], j--
+			a[j + 1] := v
+		}
+		idx := Max(1, Min(a.Length, Ceil(p / 100 * a.Length)))
+		return a[idx]
+	}
+
+	; working set of the ring's browser process and all its children (renderer, GPU, utility)
+	static LogMemory() {
+		try {
+			root := WebRing.core.BrowserProcessId
+			wmi := ComObjGet("winmgmts:")
+			ws := 0, n := 0, seen := Map(root, 1), queue := [root]
+			for p in wmi.ExecQuery("SELECT WorkingSetSize FROM Win32_Process WHERE ProcessId=" root)
+				ws += p.WorkingSetSize, n++
+			while queue.Length {
+				pid := queue.RemoveAt(1)
+				for p in wmi.ExecQuery("SELECT ProcessId, WorkingSetSize FROM Win32_Process WHERE ParentProcessId=" pid)
+					if !seen.Has(p.ProcessId)
+						seen[p.ProcessId] := 1, queue.Push(p.ProcessId), ws += p.WorkingSetSize, n++
+			}
+			self := 0
+			for p in wmi.ExecQuery("SELECT WorkingSetSize FROM Win32_Process WHERE ProcessId=" DllCall("GetCurrentProcessId"))
+				self := p.WorkingSetSize
+			WebRing.Log(Format("memory: ring web processes {} MB in {} processes; Clipnik itself {} MB", Round(ws / 1048576), n, Round(self / 1048576)))
+		} catch as e
+			WebRing.Log("memory: could not read (" e.Message ")")
+	}
+
+	static Log(text) {
+		try {
+			DirCreate(A_Temp "\Clipnik")
+			FileAppend(FormatTime(, "HH:mm:ss") " " text "`n", A_Temp "\Clipnik\webring.log")
+		}
+	}
+}
+
+WebRing_OnMessage(sender, args) {
+	msg := ""
+	try msg := JSON.parse(args.WebMessageAsJson)
+	if !(msg is Map)
+		return
+	cmd := msg.Has("cmd") ? msg["cmd"] : "", data := msg.Has("data") ? msg["data"] : ""
+	switch cmd {
+		case "ready":
+			WebRing.ready := true
+			WebRing.Log("page ready")
+			SetTimer(() => WebRing.LogMemory(), -2000)
+		case "frame":
+			if (data is Map && data.Has("seq"))
+				WebRing.OnFrame(data["seq"])
+		case "closed":
+			WebRing_Closed(data is Map ? data : Map())
+	}
+}
+
+; the close animation finished (or the fallback timer ran): empty the region unless the ring opened again since
+WebRing_Closed(stats, *) {
+	if WebRing.closeTimer {
+		SetTimer(WebRing.closeTimer, 0)
+		WebRing.closeTimer := ""
+	}
+	if WebRing.openSeq     ; reopened meanwhile
+		return
+	WebRing.SetRegion(false)
+	WebRing.OnClosed(stats)
+}
+
+WebRing_GotFocus(sender, args) {
+	WebRing.Log("FOCUS: the ring's WebView received keyboard focus")
+}
+
+WebRing_Prewarm(*) => WebRing.Prewarm()
+
+WinGetTitleSafe(hwnd) {
+	try return "'" WinGetTitle(hwnd) "'"
+	return ""
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html class="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Clipnik Ring</title>
+  <!-- Web ring spike: the Knurl ring drawn in a see-through, never-focused overlay (src/ui/web/WebRing.ahk).
+       AutoHotkey still owns the keys, hit testing and paging; this page only draws what it is sent. -->
+  <script src="../common/bridge.js"></script>
+  <style>
+    @font-face { font-family: "lucide"; src: url("https://icons.clipnik/lucide.ttf"); }
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+    /* the page never takes input: AutoHotkey reads the pointer and keys itself */
+    body { pointer-events: none; user-select: none; -webkit-user-select: none; cursor: default; }
+    svg { display: block; width: 720px; height: 440px; font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+  </style>
+</head>
+<body>
+<svg id="ring" viewBox="-360 -220 720 440" aria-hidden="true"></svg>
+<script src="ring.js"></script>
+</body>
+</html>
