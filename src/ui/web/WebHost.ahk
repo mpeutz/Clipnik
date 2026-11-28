@@ -111,6 +111,7 @@ class WebHost {
 		ctrl.DefaultBackgroundColor := WebHost.Wv2Color(Theme.Palette["surface"])
 		core.SetVirtualHostNameToFolderMapping("app.clipnik", A_WorkingDir "\ui", 1)       ; COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW
 		core.SetVirtualHostNameToFolderMapping("cache.clipnik", A_WorkingDir "\cache", 1)
+		core.SetVirtualHostNameToFolderMapping("icons.clipnik", A_WorkingDir "\icons", 1)       ; the lucide icon font (Settings nav)
 		core.AddScriptToExecuteOnDocumentCreatedAsync(this.ThemeScript()).await()
 		this.ctrl := ctrl, this.core := core
 		this.token := core.WebMessageReceived(this.OnWebMessage.Bind(this))

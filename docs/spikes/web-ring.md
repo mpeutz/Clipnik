@@ -56,9 +56,19 @@ With `RingRenderer=web` the paste card and the copy toasts are web overlays too,
 
 Each falls back to the native one until its page is warm (about 3 s after start) and after any failure. The log gets `card:` and `toast:` lines, including how long a card render takes to reach the screen.
 
+## Settings (step 3)
+
+With `RingRenderer=web`, Settings opens as a Knurl web page (`ui/settings/`) in a normal resizable window, hosted like History and Organizer. `src/ui/web/WebSettings.ahk` sends every page and row with its text and current value, and on OK or Apply turns the page's values into the same Map `SettingsWin.Collect()` builds, so `save_Settings()`, `load_Settings()`, `validate_Settings()` and `trayMenu(1)` run unchanged. Same seven pages, same settings, same order.
+
+- Hotkey fields are recorded by the host with the native window's InputHook, with Clipnik's own hotkeys suspended while a field listens (Esc keeps the old value, Backspace or Delete clears it).
+- Rules: the host keeps the working copy; Add and Edit open the native rule dialog, and toggle, remove and move happen in the page.
+- Pick (accent), Manage (ignored windows), Help and the folder link open the same native dialogs.
+- Keys: Esc cancels, Enter in a text field is OK, Ctrl+Tab switches pages.
+- If the page can't open, the native Settings window opens instead.
+
 ## Known limits of the spike
 
-- Settings is untouched.
+- Settings follows light or dark but keeps the Knurl orange glow, not a custom accent.
 - The window is sized once at startup. Moving to a monitor with a different scale needs a restart.
 - The page uses the Knurl accent (orange) and follows light or dark from Clipnik's theme, but not a custom accent.
 - The ring's browser has its own profile (`%TEMP%\Clipnik\wv2ring`), so it runs as a separate set of processes from History and Organizer. A real build would share one.

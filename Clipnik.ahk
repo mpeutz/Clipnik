@@ -2240,6 +2240,7 @@ Receive_WM_COPYDATA(wParam, lParam, *) {
 #Include %A_ScriptDir%\src\ui\web\WebOverlay.ahk
 #Include %A_ScriptDir%\src\ui\web\WebCard.ahk
 #Include %A_ScriptDir%\src\ui\web\WebToast.ahk
+#Include %A_ScriptDir%\src\ui\web\WebSettings.ahk
 #Include %A_ScriptDir%\src\ui\web\HistoryWin.ahk
 #Include %A_ScriptDir%\src\ui\web\HelpWin.ahk
 #Include %A_ScriptDir%\lib\pluginManager.ahk

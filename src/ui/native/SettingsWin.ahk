@@ -32,6 +32,13 @@ class SettingsWin {
 	static rulesLv := ""
 
 	static Open() {
+		if WebSettings.Enabled() {   ; SPIKE: with [Advanced] RingRenderer=web the Knurl web page (WebSettings.ahk)
+			try {
+				WebSettings.Open()
+				return
+			} catch as e
+				WebHost.Log("WebSettings.Open failed, using the native window: " e.Message " (" e.File ":" e.Line ")")
+		}
 		if (SettingsWin.g && !GuiAlive(SettingsWin.g))
 			SettingsWin.Close()                 ; the window went away without us (owner closed, external destroy)
 		if SettingsWin.g {
