@@ -330,18 +330,15 @@ class WebRing {
 	}
 
 	static Log(text) {
-		static lost := 0
-		line := FormatTime(, "HH:mm:ss") " " text "`n"
+		; a viewer that holds the file open (an editor, a file manager's preview pane) makes appends fail; lines wait
+		; in memory and go out with the next append that works, so none are lost
+		static pending := ""
+		pending .= FormatTime(, "HH:mm:ss") " " text "`n"
 		try DirCreate(A_Temp "\Clipnik")
-		loop 3 {
-			try {
-				FileAppend((lost ? FormatTime(, "HH:mm:ss") " (" lost " earlier lines could not be written)`n" : "") line, A_Temp "\Clipnik\webring.log", "UTF-8-RAW")
-				lost := 0
-				return
-			}
-			Sleep(15)
+		try {
+			FileAppend(pending, A_Temp "\Clipnik\webring.log", "UTF-8-RAW")
+			pending := ""
 		}
-		lost += 1   ; the file is held open elsewhere; say so on the next line that gets through
 	}
 }
 
