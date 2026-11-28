@@ -40,8 +40,8 @@ class Ring {
 		Ring.Window()
 		MouseGetPos(&mx, &my)
 		Theme.WorkAreaAt(mx, my, &l, &t, &r, &b)
-		s := RingGeom.Sizes(Theme.Scale)
-		c := RingGeom.Clamp(mx, my, s.r1 + s.shadow + 2, l, t, r, b)
+		s := Ring_Sizes()
+		c := RingGeom.Clamp(mx, my, (s.HasProp("outer") ? s.outer : s.r1 + s.shadow) + 2, l, t, r, b)
 		Ring.cx := c[1], Ring.cy := c[2], Ring.sx := mx, Ring.sy := my
 		Ring.held := o.HasProp("trigger") && o.trigger != "" && GetKeyState(o.trigger)
 		Ring.openedAt := A_TickCount
@@ -433,11 +433,23 @@ class Ring {
 	}
 }
 
+; the ring's sizes for hit testing and placement. A web renderer may draw wider than the native band (the Plate
+; disc's rim reaches r 186): its Reach() then sets s.outer, so a click on that rim counts as the ring, not outside.
+Ring_Sizes() {
+	s := RingGeom.Sizes(Theme.Scale)
+	if (Ring.web && IsObject(Ring.Renderer) && Ring.Renderer.HasMethod("Reach")) {
+		r := Ring.Renderer.Reach(Theme.Scale)
+		if (r > 0)
+			s.outer := r
+	}
+	return s
+}
+
 Ring_Tick() {
 	if !Ring.isOpen
 		return
 	MouseGetPos(&mx, &my)
-	s := RingGeom.Sizes(Theme.Scale)
+	s := Ring_Sizes()
 	items := Ring.pages[Ring.page]
 	h := RingGeom.Hit(mx - Ring.cx, my - Ring.cy, items.Length, s)
 	hover := h.zone = "ring" ? h.index : -1
@@ -459,7 +471,7 @@ Ring_MouseDown(*) {
 	if !Ring.isOpen
 		return
 	MouseGetPos(&mx, &my)
-	s := RingGeom.Sizes(Theme.Scale), items := Ring.pages[Ring.page]
+	s := Ring_Sizes(), items := Ring.pages[Ring.page]
 	Ring.pressZone := RingGeom.Hit(mx - Ring.cx, my - Ring.cy, items.Length, s).zone
 }
 
@@ -470,7 +482,7 @@ Ring_MouseUp(*) {
 		return
 	zone := Ring.pressZone, Ring.pressZone := ""
 	MouseGetPos(&mx, &my)
-	s := RingGeom.Sizes(Theme.Scale), items := Ring.pages[Ring.page]
+	s := Ring_Sizes(), items := Ring.pages[Ring.page]
 	h := RingGeom.Hit(mx - Ring.cx, my - Ring.cy, items.Length, s)
 	if (zone = "outside")
 		return Ring.Close("")

@@ -497,6 +497,7 @@ SET_style = Style
 SET_styleHint = How the ring, cards and windows are drawn. Clipnik restarts to apply it
 SET_styleClassic = Classic
 SET_styleKnurl = Knurl
+SET_stylePlate = Plate
 SET_toastPosition = Notification position
 SET_toastCursor = Near the cursor
 SET_toastBottomRight = Bottom right of the screen

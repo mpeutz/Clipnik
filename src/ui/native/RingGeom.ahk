@@ -31,7 +31,7 @@ class RingGeom {
 		dist := Sqrt(dx * dx + dy * dy)
 		if (dist < s.hub)
 			return {zone: "hub", index: -1}
-		if (dist > s.r1 + s.shadow)
+		if (dist > (s.HasProp("outer") ? s.outer : s.r1 + s.shadow))   ; outer: a wider web disc (Ring_Sizes)
 			return {zone: "outside", index: -1}
 		return {zone: "ring", index: Mod(Round(RingGeom.Angle(dx, dy) / (360 / n)), n)}
 	}

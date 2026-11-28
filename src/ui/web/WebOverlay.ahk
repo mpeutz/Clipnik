@@ -98,6 +98,7 @@ class WebOverlay {
 		this.SetRegion([])
 		g.Show("NA x0 y0 w" this.W " h" this.H)
 		g.Opt("+Disabled")
+		WebOverlay_NoBeep(g.Hwnd)
 		ctrl := WebOverlay.Env().CreateCoreWebView2ControllerAsync(g.Hwnd).await()
 		ctrl.DefaultBackgroundColor := 0
 		try ctrl.ShouldDetectMonitorScaleChanges := false
@@ -117,7 +118,7 @@ class WebOverlay {
 		this.tokens.Push(core.WebMessageReceived(this.OnRaw.Bind(this)))
 		try this.tokens.Push(ctrl.GotFocus(this.OnFocus.Bind(this)))
 		this.ctrl := ctrl, this.core := core
-		core.Navigate("https://app.clipnik/" this.page)
+		core.Navigate("https://app.clipnik/" this.page WebHost.StyleQuery())   ; ?style=plate: the page adds html.plate
 	}
 
 	; rects: [[x, y, w, h], ...] in physical pixels inside the window; [] hides the window. "warm" shows one
@@ -198,4 +199,28 @@ class WebOverlay {
 		WebRing.Log(this.name " FAILED in " where ": " Type(e) " " e.Message " " e.Extra " (" e.File ":" e.Line ") - using the native one from now on")
 		try WebRing.Log("  stack: " StrReplace(e.Stack, "`n", "`n  "))
 	}
+}
+
+; The overlays (ring, card, toasts, tray) are disabled windows so a click can never give them focus. Windows
+; plays the Default Beep when a mouse button goes down over a disabled window (DefWindowProc answering
+; WM_SETCURSOR with HTERROR), so every click on the ring dinged: More/Back, or a pick that opens History,
+; Settings or the Organizer. Answering WM_SETCURSOR for these windows ourselves (arrow cursor) skips that
+; DefWindowProc call; Ring.ahk still reads the click through its own hotkeys.
+WebOverlay_Quiet() {
+	static hwnds := Map()
+	return hwnds
+}
+
+WebOverlay_NoBeep(hwnd) {
+	m := WebOverlay_Quiet()
+	if !m.Count
+		OnMessage(0x0020, WebOverlay_SetCursor)   ; WM_SETCURSOR
+	m[hwnd] := true
+}
+
+WebOverlay_SetCursor(wParam, lParam, msg, hwnd) {
+	if !WebOverlay_Quiet().Has(hwnd)
+		return
+	DllCall("SetCursor", "Ptr", DllCall("LoadCursor", "Ptr", 0, "Ptr", 32512, "Ptr"))   ; IDC_ARROW
+	return 1
 }
