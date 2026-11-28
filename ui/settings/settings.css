@@ -1,7 +1,8 @@
 /* settings.css - SPIKE: the Settings window in the Knurl look (Knurl kit, Settings section). Dark by default;
    html.light (set by the host's theme) switches to Knurl light. The glow stays Knurl orange in both. */
 @font-face { font-family: "lucide"; src: url("https://icons.clipnik/lucide.ttf"); }
-:root {
+/* on body, not :root: the host's palette (WebHost) is set inline on <html> and would override names like --muted */
+body {
   --page: #141518; --desk: #1d1f24; --band: #2b2e34; --band-hi: #30333a; --well: #1b1d21; --line: #3a3e46; --hair: rgba(255,255,255,.06);
   --fg: #e9eaec; --soft: #b8bcc3; --muted: #8d929a; --faint: #5d626b;
   --silver-hi: #fbfbfa; --silver: #dcdddb; --silver-lo: #9c9ea2; --ink: #23262c; --glow: #ff7a3d; --glow-soft: rgba(255,122,61,.35);
@@ -13,7 +14,7 @@
   --f-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
   color-scheme: dark;
 }
-html.light {
+html.light body {
   --page: #dfe1e4; --desk: #eceef0; --band: #f6f7f8; --band-hi: #ffffff; --well: #e1e3e6; --line: #c6c9ce; --hair: rgba(0,0,0,.07);
   --fg: #1d1f24; --soft: #3b3f46; --muted: #676c75; --faint: #9a9ea6;
   --silver-hi: #6a6e76; --silver: #3d4048; --silver-lo: #1c1e22; --ink: #f4f4f3; --glow: #ff6a2b; --glow-soft: rgba(255,106,43,.38);

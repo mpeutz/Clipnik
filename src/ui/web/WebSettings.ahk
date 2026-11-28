@@ -227,7 +227,7 @@ class WebSettings {
 			, WebSettings.Check("RAM_Flush", TXT.SET_ramFlush, ini_ram_flush)]
 		pages.Push(Map("id", "advanced", "title", TXT.SET_advancedPage, "icon", icon("sliders-horizontal"), "rows", rows))
 
-		return Map("pages", pages, "page", WebSettings.page
+		return Map("pages", pages, "page", WebSettings.page, "dark", Theme.IsDark ? 1 : 0
 			, "labels", Map("ok", "OK", "cancel", TXT.SET_cancel, "apply", TXT.SET_apply, "help", TXT.TRY_help, "folder", TXT.SET_openFolder, "pressKeys", TXT.SET_pressKeys))
 	}
 
@@ -390,7 +390,8 @@ WebSettings_OnMessage(cmd, data, host) {
 		case "apply":
 			if (data is Map && data.Has("values"))
 				WebSettings.Save(data["values"])
-			host.Post("saved")
+			WebHost.Log("settings: applied, Theme.Mode=" Theme.Mode " IsDark=" Theme.IsDark)
+			host.Post("saved", Map("dark", Theme.IsDark ? 1 : 0))   ; the page follows a theme change even if the theme message is missed
 		case "cancel":
 			WebSettings.Close()
 		case "page":

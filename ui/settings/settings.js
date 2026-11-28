@@ -252,7 +252,13 @@
     send("page", id);
   }
 
+  function setDark(dark) {
+    document.documentElement.classList.toggle("dark", !!dark);
+    document.documentElement.classList.toggle("light", !dark);
+  }
+
   function load(spec) {
+    if ("dark" in spec) setDark(spec.dark);
     vals = {}; deps.length = 0; rulesUI = null; ruleSel = 0;
     for (const k in hkEls) delete hkEls[k];
     pages = spec.pages || [];
@@ -295,7 +301,7 @@
   bridge.on("rules", (d) => { ruleRows = d.rows || []; if (d.sel) ruleSel = d.sel; drawRules(); });
   bridge.on("accent", (d) => { if (setters.accent) setters.accent(d.hex); });
   bridge.on("dirty", () => setDirty(true));
-  bridge.on("saved", () => setDirty(false));
+  bridge.on("saved", (d) => { setDirty(false); if (d && "dark" in d) setDark(d.dark); });
 
   // ---------- footer and keys ----------
 
