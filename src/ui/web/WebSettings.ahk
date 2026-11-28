@@ -35,6 +35,7 @@ class WebSettings {
 			h.OnMessage(WebSettings_OnMessage)
 			h.OnClose(WebSettings_OnClose)
 			WebSettings.host := h
+			Theme.OnChange(WebSettings_Caption)   ; after WebHost's own handler, which repaints the caption in the accent
 		}
 		return WebSettings.host
 	}
@@ -50,6 +51,7 @@ class WebSettings {
 			WebSettings.rules.Push(r.Clone())
 		h.Post("load", WebSettings.Spec())
 		WebSettings.SendRules()
+		WebSettings_Caption()
 		if h.Show("w840 h640")
 			h.Focus()
 	}
@@ -379,6 +381,8 @@ class WebSettings {
 WebSettings_OnMessage(cmd, data, host) {
 	global TXT
 	switch cmd {
+		case "ready":   ; WebHost re-applies the theme on ready, which paints the caption in the accent again
+			WebSettings_Caption()
 		case "ok":
 			if (data is Map && data.Has("dirty") && data["dirty"])
 				WebSettings.Save(data["values"])
@@ -407,6 +411,18 @@ WebSettings_OnMessage(cmd, data, host) {
 		case "folder":
 			Run('explorer.exe "' A_WorkingDir '"')
 	}
+}
+
+; the title bar in the Knurl chrome color instead of the accent (Windows 11; older Windows ignores it)
+WebSettings_Caption(*) {
+	if !WebSettings.host
+		return
+	hwnd := WebSettings.host.g.Hwnd
+	; COLORREF 0x00BBGGRR: chrome, caption text, border (Knurl dark / light)
+	c := Theme.IsDark ? [0x1C1817, 0xC3BCB8, 0x13100F] : [0xEBE8E6, 0x463F3B, 0xCCC7C4]
+	try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 35, "UInt*", c[1], "UInt", 4)   ; DWMWA_CAPTION_COLOR
+	try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 36, "UInt*", c[2], "UInt", 4)   ; DWMWA_TEXT_COLOR
+	try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 34, "UInt*", c[3], "UInt", 4)   ; DWMWA_BORDER_COLOR
 }
 
 WebSettings_OnClose() {

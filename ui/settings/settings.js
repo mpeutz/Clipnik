@@ -4,7 +4,9 @@
 // field listens), and the rules list is the host's working copy.
 (function () {
   const $ = (id) => document.getElementById(id);
-  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  // the host's texts carry Windows accelerator marks ("&Apply"); "&&" stands for a literal "&"
+  const amp = (t) => String(t).replace(/&(&|(?=\S))/g, "$1");
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = amp(text); return n; };
   const send = (cmd, data) => bridge.send(cmd, data);
 
   let vals = {}, dirty = false, current = "", pages = [];
@@ -23,9 +25,8 @@
     const row = el("div", "srow");
     const lbl = el("div", "lbl");
     lbl.appendChild(el("b", "", r.label));
-    const sub = r.hint || r.tip;
-    if (sub) lbl.appendChild(el("small", "", sub));
-    if (r.tip) row.title = r.tip;
+    if (r.hint) lbl.appendChild(el("small", "", r.hint));   // the native window's hint; its tooltip stays a tooltip
+    if (r.tip) row.title = amp(r.tip);
     const ctl = el("div", "ctl");
     row.append(lbl, ctl);
     if (r.dep) deps.push([row, r.dep]);
@@ -271,7 +272,7 @@
       page.appendChild(pg);
     }
     const L = spec.labels || {};
-    for (const id of ["ok", "cancel", "apply", "help", "folder"]) if (L[id]) $(id).textContent = L[id];
+    for (const id of ["ok", "cancel", "apply", "help", "folder"]) if (L[id]) $(id).textContent = amp(L[id]);
     refreshDeps();
     setDirty(false);
     show(current || spec.page || "general");
