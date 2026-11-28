@@ -308,6 +308,9 @@ COMPATIBILITY
 if (isnewdb == 1) {
 	migrateHistory()
 }
+; also when the file already exists: a first start that stopped between opening the database and the
+; migration above leaves an empty data.db, and every later start then failed with "no such table: history"
+createHisTable()
 
 historyAddKindColumn()
 historyAddImageSizeColumns()
