@@ -71,11 +71,11 @@ class Ring {
 			Ring.done := true
 			SetTimer(Ring_Tick, 0)
 			Ring.BindKeys(false)
-			if Ring.web
+			if Ring.web {   ; braces: without them the else below would belong to the try (AHK's try/else), not the if
 				try Ring.Renderer.Close()
 				catch as e
 					Ring.Renderer.Fail("Close", e)
-			else
+			} else
 				DllCall("ShowWindow", "Ptr", Ring.g.Hwnd, "Int", 0)
 			Ring.visible := false
 			if o.HasProp("dim") && o.dim
