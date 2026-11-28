@@ -82,6 +82,19 @@ class Theme {
 			p["bg"] := 0xF3F3F3, p["surface"] := 0xFFFFFF, p["surfaceAlt"] := 0xEDEDED, p["border"] := 0xD9D9D9
 			p["text"] := 0x1B1B1B, p["muted"] := 0x6B6B6B, p["danger"] := 0xC42B1C, p["warn"] := 0xB07A00
 		}
+		; SPIKE: with [Advanced] RingRenderer=web the native windows and dialogs take the Knurl colors too, and the
+		; Knurl orange replaces the accent (Windows or custom): the glow is the one Knurl color
+		global ini_ringRenderer
+		if (IsSet(ini_ringRenderer) && ini_ringRenderer = "web") {
+			if dark {
+				p["bg"] := 0x17181C, p["surface"] := 0x1D1F24, p["surfaceAlt"] := 0x2B2E34, p["border"] := 0x3A3E46
+				p["text"] := 0xE9EAEC, p["muted"] := 0x8D929A, p["danger"] := 0xFF5D5D, p["warn"] := 0xFFBE50
+			} else {
+				p["bg"] := 0xE6E8EB, p["surface"] := 0xECEEF0, p["surfaceAlt"] := 0xF6F7F8, p["border"] := 0xC6C9CE
+				p["text"] := 0x1D1F24, p["muted"] := 0x676C75, p["danger"] := 0xD93A3A, p["warn"] := 0xC98A12
+			}
+			accent := dark ? 0xFF7A3D : 0xFF6A2B, Theme.Accent := accent
+		}
 		p["accent"] := Theme.CustomAccent ? accent : Theme.LegibleAccent(accent, dark)
 		p["accentText"] := Theme.Luminance(p["accent"]) > 0.45 ? 0x000000 : 0xFFFFFF
 		p["accentSoft"] := Theme.Mix(p["accent"], p["surface"], 0.82)
@@ -472,6 +485,9 @@ class Theme {
 		try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 33, "Int*", corner, "UInt", 4)  ; DWMWA_WINDOW_CORNER_PREFERENCE
 		; title bar and frame follow a custom accent; with the Windows accent they are left to the system setting
 		cap := Theme.CustomAccent ? Theme.Bgr("accent") : 0xFFFFFFFF, capText := Theme.CustomAccent ? Theme.Bgr("accentText") : 0xFFFFFFFF   ; DWMWA_COLOR_DEFAULT
+		global ini_ringRenderer
+		if (IsSet(ini_ringRenderer) && ini_ringRenderer = "web")   ; SPIKE: Knurl title bars are the window chrome, not the accent
+			cap := Theme.Bgr("bg"), capText := Theme.Bgr("text")
 		try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 34, "UInt*", border ? Theme.Bgr("border") : cap, "UInt", 4) ; DWMWA_BORDER_COLOR
 		try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 35, "UInt*", cap, "UInt", 4)      ; DWMWA_CAPTION_COLOR
 		try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 36, "UInt*", capText, "UInt", 4)  ; DWMWA_TEXT_COLOR
