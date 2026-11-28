@@ -16,6 +16,7 @@
   function applyI18n() {
     document.querySelectorAll("[data-i18n]").forEach((n) => { const k = n.dataset.i18n; if (T[k]) n.textContent = T[k]; });
     qEl.placeholder = T.HST_search;
+    el("kind").title = T.HST_type;
   }
 
   function fmtDate(s) {
@@ -125,11 +126,11 @@
     const actionsBtn = acts.length ? `<button class="btn" id="actions" style="margin-left: auto; height: 24px;">${esc(T.HST_actions)} ▾</button>` : "";
     const dims = rec.width && rec.height ? ` · ${rec.width}×${rec.height}` : "";
     if (isImg) {
-      ph.innerHTML = `<span class="badge">IMAGE</span><span class="dim" style="font-size: 12px;">${bytes(rec.size)}${dims} · ${esc(fmtDate(rec.time))}</span>` + actionsBtn;
+      ph.innerHTML = `<span class="badge">${esc(String(state.labels.image || "IMAGE").toUpperCase())}</span><span class="dim" style="font-size: 12px;">${bytes(rec.size)}${dims} · ${esc(fmtDate(rec.time))}</span>` + actionsBtn;
       body.className = "body image";
       body.innerHTML = `<img src="${esc(rec.url)}" alt="">`;
     } else {
-      ph.innerHTML = `${cj.kindBadge(rec.kind, state.labels) || '<span class="badge">TEXT</span>'}<span class="dim" style="font-size: 12px;">${bytes(rec.size)} · ${esc(fmtDate(rec.time))}</span>` + actionsBtn;
+      ph.innerHTML = `${cj.kindBadge(rec.kind, state.labels) || `<span class="badge">${esc(String(state.labels.text || "TEXT").toUpperCase())}</span>`}<span class="dim" style="font-size: 12px;">${bytes(rec.size)} · ${esc(fmtDate(rec.time))}</span>` + actionsBtn;
       body.className = "body mono";
       body.innerHTML = hlWords(rec.data, searchWords());
     }

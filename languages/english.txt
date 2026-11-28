@@ -494,7 +494,7 @@ SET_menuStyleHint = Action Mode and the paste-mode format picker
 SET_menuRing = Ring
 SET_menuList = List
 SET_style = Style
-SET_styleHint = How the ring, cards and windows are drawn. Takes effect after a restart
+SET_styleHint = How the ring, cards and windows are drawn. Clipnik restarts to apply it
 SET_styleClassic = Classic
 SET_styleKnurl = Knurl
 SET_stylePlate = Plate
@@ -787,3 +787,9 @@ HLP_shortcut = Shortcut
 HLP_description = Description
 HLP_notAvailable = Not available in this build
 HLP_everyClip = Every clip
+
+;======
+;2026-11 translation pass
+;======
+
+TIP_hotkeyMissing = It looks like the hotkey %1 does not exist. See the Troubleshooting page in Help.

@@ -1,0 +1,54 @@
+<section data-title="Comece aqui" data-keywords="básico canais modo colar pilha basics channels paste mode stack">
+  <h1>Comece aqui</h1>
+  <p class="note">Apenas as páginas "Comece aqui" e "Teclas do modo colar" estão traduzidas; as demais páginas da Ajuda estão em inglês. Para lê-las, você pode colar o texto em um serviço de tradução.</p>
+  <p>O Clipnik guarda tudo o que você copia. Cada cópia vai para o topo de uma pilha, e o modo colar percorre
+    essa pilha em vez de colar só o clipe mais recente.</p>
+  <h2>Modo colar</h2>
+  <p>Segure <kbd>Ctrl</kbd> e pressione <kbd>V</kbd>. Continue segurando <kbd>Ctrl</kbd>: cada novo
+    <kbd>V</kbd> avança um clipe e <kbd>C</kbd> volta um. O cartão perto do ponteiro mostra em qual clipe
+    você está. Solte <kbd>Ctrl</kbd> para colá-lo.</p>
+  <p>O Clipnik conta a partir do clipe mais recente, então <em>avançar</em> significa descer na pilha, para o
+    que você copiou antes, e <em>voltar</em> significa retornar em direção ao mais recente. O cartão e as
+    listas de teclas usam essas palavras em todo lugar.</p>
+  <h2>Canais</h2>
+  <p>Os clipes ficam em canais, que são pilhas separadas. <kbd>Cima</kbd> e <kbd>Baixo</kbd> no modo colar
+    trocam de canal, e o Organizador de Canais move clipes entre eles.</p>
+
+  <h2>O pit</h2>
+  <p>O pit não é um recurso especial: é um canal comum que por acaso se chama <code>pit</code>, e ele só existe
+    depois que você o cria. Crie um canal com esse nome no Organizador de Canais e uma coisa muda:
+    <strong>tudo o que você copiar enquanto o pit for o canal ativo fica fora do Histórico</strong>. O clipe
+    ainda vai para a pilha do próprio pit, então você pode colá-lo normalmente, mas nada é gravado no banco de
+    dados do histórico.</p>
+  <p>Isso faz dele o lugar para cópias que você prefere não deixar rastro: uma senha a caminho de um
+    formulário, ou uma leva de clipes descartáveis que não devem poluir o histórico. O atalho PitSwap na página
+    Atalhos pula para o pit e de volta para o canal em que você estava, então é uma tecla para entrar e uma para
+    sair. Sem um canal chamado <code>pit</code>, essa tecla só avisa que não encontrou nenhum.</p>
+  <p>Ele é o oposto do Cofre, que tem seu próprio tópico: o pit é para clipes dos quais você não quer rastro,
+    o Cofre é para clipes que você quer guardar para sempre.</p>
+
+  <h2>Os anéis</h2>
+  <p>Duas coisas abrem um anel no ponteiro: <kbd>Z</kbd> no modo colar abre o anel de formatos, e o Modo de
+    ação abre o anel de ações. Até oito fatias ficam ao redor de um centro que mostra o nome da fatia para a
+    qual você aponta. Quando há mais itens, a oitava fatia é Mais e vira a página.</p>
+  <svg viewBox="0 0 220 220" width="220" height="220" style="max-width:100%;height:auto" role="img" aria-label="Um anel de oito fatias ao redor de um centro, com o ponteiro levado até uma fatia">
+    <g>
+      <path d="M78.0 19.5 A96 96 0 0 1 142.0 19.5 L123.4 72.3 A40 40 0 0 0 96.6 72.3 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M151.3 23.4 A96 96 0 0 1 196.6 68.7 L146.1 92.8 A40 40 0 0 0 127.2 73.9 Z" fill="var(--accent)" fill-opacity=".28" stroke="var(--accent)" stroke-width="2"/>
+      <path d="M200.5 78.0 A96 96 0 0 1 200.5 142.0 L147.7 123.4 A40 40 0 0 0 147.7 96.6 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M196.6 151.3 A96 96 0 0 1 151.3 196.6 L127.2 146.1 A40 40 0 0 0 146.1 127.2 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M142.0 200.5 A96 96 0 0 1 78.0 200.5 L96.6 147.7 A40 40 0 0 0 123.4 147.7 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M68.7 196.6 A96 96 0 0 1 23.4 151.3 L73.9 127.2 A40 40 0 0 0 92.8 146.1 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M19.5 142.0 A96 96 0 0 1 19.5 78.0 L72.3 96.6 A40 40 0 0 0 72.3 123.4 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M23.4 68.7 A96 96 0 0 1 68.7 23.4 L92.8 73.9 A40 40 0 0 0 73.9 92.8 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+    </g>
+    <circle cx="110" cy="110" r="36" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".22"/>
+    <path d="M110 110 L152 68" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <circle cx="110" cy="110" r="5" fill="var(--accent)"/>
+    <circle cx="152" cy="68" r="7" fill="none" stroke="var(--accent)" stroke-width="3"/>
+  </svg>
+  <p class="dim">Mova até uma fatia e solte a tecla que está segurando, clique numa fatia ou pressione a letra dela; <kbd>Esc</kbd> fecha o anel.</p>
+  <p>Prefere uma lista simples? Defina Estilo do menu como Lista na página Aparência das Configurações, e os
+    dois abrem como lista no cartão: pressione a letra de um item para escolhê-lo, <kbd>Esc</kbd> para
+    fechar.</p>
+</section>

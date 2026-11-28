@@ -208,7 +208,7 @@ save_Settings(v) {
 	;load_Settings() then loads the saved values into the globals
 }
 
-; asks once per new Style: Apply then OK (or a second Apply) with the same pending change does not ask again
+; a new Style restarts Clipnik once: Apply then OK (or a second Apply) with the same pending change does not restart again
 Settings_StyleChanged(style) {
 	global ini_style
 	static asked := ""
@@ -219,14 +219,8 @@ Settings_StyleChanged(style) {
 	if (style = asked)
 		return
 	asked := style
-	SetTimer(Settings_AskRestart, -300)   ; from a timer: Settings may be a web page whose message handler is still running
-}
-
-; the Style changed: it takes effect after a restart, so offer one (the same question as the Ignored windows list)
-Settings_AskRestart() {
-	global TXT, PROGNAME
-	if (MsgBox(TXT.IGN_Restartmsg, PROGNAME, 0x24) = "Yes")
-		reloadClipjump()
+	SetTimer(reloadClipjump, -300)   ; from a timer: Settings may be a web page whose message handler is still running,
+	                                  ; and the rest of save_Settings writes its values first
 }
 
 set_pformat(pst_format := ""){

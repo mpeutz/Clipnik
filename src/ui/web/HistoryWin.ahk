@@ -337,7 +337,7 @@ class HistoryWin {
 	static Clear() {
 		global TXT
 		HistoryWin.host.g.Opt("+OwnDialogs")
-		if (MsgBox(TXT.HST_delall_msg, "Clear History", 257) = "OK") {
+		if (MsgBox(TXT.HST_delall_msg, TXT.HST__name, 257) = "OK") {
 			clearHistory()
 			HistoryWin.host.Post("refreshed")
 		}
