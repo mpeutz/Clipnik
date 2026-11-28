@@ -15,6 +15,10 @@ It is a measurement branch, not a feature. The native ring stays the default. No
 
 ## How to run it
 
+The switch is **Settings > Appearance > Style: Classic / Knurl** (`[Main] Style=knurl` in `settings.ini`). Clipnik offers a restart when it changes, because the overlays are set up at startup. Without a `Style` line, the older `[Advanced] RingRenderer=web` below still means Knurl.
+
+To measure the ring by hand:
+
 1. Quit Clipnik.
 2. In `settings.ini`, under `[Advanced]`, add:
 

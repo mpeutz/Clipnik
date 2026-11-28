@@ -82,7 +82,15 @@ load_Settings(all := false) {
 	ini_respectExclusion := IniRead(CONFIGURATION_FILE, "Main", "respectExclusionFormats", 1)
 	ini_searchUsesWindow := IniRead(CONFIGURATION_FILE, "Advanced", "SearchUsesWindow", 0)
 	ini_prewarmWebViews := IniRead(CONFIGURATION_FILE, "Advanced", "PrewarmWebViews", 1) ? 1 : 0
-	ini_ringRenderer := IniRead(CONFIGURATION_FILE, "Advanced", "RingRenderer", "native") = "web" ? "web" : "native"   ; SPIKE: web ring
+	; [Main] Style=classic|knurl. Knurl draws the ring, paste card, toasts, tray card and Settings as web pages and
+	; gives every window the Knurl colors. Read once per run: the web overlays are set up at startup, so a change
+	; takes effect after a restart. Without a Style line the older [Advanced] RingRenderer=web still means Knurl.
+	if !IsSet(ini_style) || ini_style = "" {
+		ini_style := IniRead(CONFIGURATION_FILE, "Main", "Style", "")
+		if (ini_style != "classic" && ini_style != "knurl")
+			ini_style := IniRead(CONFIGURATION_FILE, "Advanced", "RingRenderer", "native") = "web" ? "knurl" : "classic"
+		ini_ringRenderer := ini_style = "knurl" ? "web" : "native"
+	}
 	Rules.Load()
 	ini_trayMenu := IniRead(CONFIGURATION_FILE, "Main", "TrayMenu", "card") = "system" ? "system" : "card"
 }
@@ -143,6 +151,11 @@ save_Settings(v) {
 	ini_write("Main", "Accent", v["Accent"], 0)
 	ini_write("Main", "ToastPosition", v["ToastPosition"], 0)
 	ini_write("Main", "MenuStyle", v["MenuStyle"], 0)
+	if v.Has("Style") {
+		ini_write("Main", "Style", v["Style"], 0)   ; read at the next start (see load_Settings)
+		if (v["Style"] != ini_style)
+			SetTimer(Settings_AskRestart, -300)      ; from a timer: Settings may be a web page whose message handler is still running
+	}
 	ini_write("Advanced", "beepFrequency", v["beepFrequency"], 0)
 	ini_write("Advanced", "Show_pasting_tip", v["Show_pasting_tip"], 0)
 	ini_write("Advanced", "pstMode_X", v["pstMode_X"], 0)
@@ -193,6 +206,13 @@ save_Settings(v) {
 	if v.Has("Rules")
 		Rules.Save(v["Rules"])
 	;load_Settings() then loads the saved values into the globals
+}
+
+; the Style changed: it takes effect after a restart, so offer one (the same question as the Ignored windows list)
+Settings_AskRestart() {
+	global TXT, PROGNAME
+	if (MsgBox(TXT.IGN_Restartmsg, PROGNAME, 0x24) = "Yes")
+		reloadClipjump()
 }
 
 set_pformat(pst_format := ""){
