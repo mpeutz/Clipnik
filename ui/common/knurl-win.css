@@ -1,0 +1,131 @@
+/* knurl-win.css - SPIKE: the Knurl look for the History and Channel Organizer windows (Knurl kit, windows
+   section). Every rule is scoped to html.knurl, which WebHost sets only with [Advanced] RingRenderer=web, so
+   without it this file does nothing and the pages keep theme.css as it is.
+
+   The Knurl tokens are set on body, not :root: the host writes its palette inline on <html>, and body-level
+   values win for everything inside the page. theme.css's own names (--surface, --accent, ...) are pointed at
+   Knurl tokens here too, so the pages' inline styles follow without edits. */
+html.knurl body {
+  --page: #141518; --desk: #1d1f24; --band: #2b2e34; --band-hi: #30333a; --well: #1b1d21; --line: #3a3e46; --hair: rgba(255,255,255,.06);
+  --fg: #e9eaec; --soft: #b8bcc3; --kmuted: #8d929a; --faint: #5d626b;
+  --silver-hi: #fbfbfa; --silver: #dcdddb; --silver-lo: #9c9ea2; --ink: #23262c; --glow: #ff7a3d; --glow-soft: rgba(255,122,61,.35);
+  --edge: #15171b; --chrome: #17181c; --edge2: #0f1013; --panel: #1a1c20; --sel: #2e3137; --pill-hi: #f3f3f1; --pill-lo: #c7c8ca;
+  --silver-edge: #7d7f83; --inset: rgba(0,0,0,.6); --drop: rgba(0,0,0,.55); --rowline: rgba(0,0,0,.25); --khover: rgba(255,255,255,.03);
+  --hatch-a: rgba(142,147,156,.18); --sel-ring: rgba(220,225,235,.18); --bar: rgba(0,0,0,.12);
+  --f-body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  /* theme.css names */
+  --bg: var(--chrome); --surface: var(--desk); --surfaceAlt: var(--well); --border: var(--line); --text: var(--fg); --muted: var(--kmuted);
+  --accent: var(--glow); --accentText: var(--ink); --danger: #ff5d5d; --hover: var(--khover);
+  --mark: rgba(255,122,61,.3);
+}
+html.knurl.light body {
+  --page: #dfe1e4; --desk: #eceef0; --band: #f6f7f8; --band-hi: #ffffff; --well: #e1e3e6; --line: #c6c9ce; --hair: rgba(0,0,0,.07);
+  --fg: #1d1f24; --soft: #3b3f46; --kmuted: #676c75; --faint: #9a9ea6;
+  --silver-hi: #6a6e76; --silver: #3d4048; --silver-lo: #1c1e22; --ink: #f4f4f3; --glow: #ff6a2b; --glow-soft: rgba(255,106,43,.38);
+  --edge: #cfd2d6; --chrome: #e6e8eb; --edge2: #c4c7cc; --panel: #e7e9ec; --sel: #e2e4e8; --pill-hi: #4a4e56; --pill-lo: #24272c;
+  --silver-edge: #15171b; --inset: rgba(0,0,0,.14); --drop: rgba(30,35,45,.18); --rowline: rgba(0,0,0,.07); --khover: rgba(0,0,0,.03);
+  --hatch-a: rgba(80,86,96,.2); --sel-ring: rgba(30,32,38,.18); --bar: rgba(0,0,0,.035);
+  --danger: #d93a3a; --mark: rgba(255,106,43,.28);
+}
+html.knurl body { font: 13px/1.45 var(--f-body); background: var(--desk); }
+html.knurl .mono { font-family: var(--f-mono); font-size: 12px; }
+
+/* toolbar: search and fields are recessed wells, toggles are pills */
+html.knurl .toolbar { padding: 10px 12px; gap: 8px; background: var(--desk); }
+html.knurl .search { height: 34px; border: 0; border-radius: 9px; background: var(--well); box-shadow: inset 0 1px 3px var(--inset); padding: 0 6px 0 12px; }
+html.knurl .search:focus-within { box-shadow: inset 0 1px 3px var(--inset), 0 0 0 1px var(--glow); }
+html.knurl .edit { height: 32px; border: 0; border-radius: 8px; background-color: var(--well); box-shadow: inset 0 1px 3px var(--inset); padding: 0 10px; }
+html.knurl .edit:focus { box-shadow: inset 0 1px 3px var(--inset), 0 0 0 1px var(--glow); }
+html.knurl select.edit { padding-right: 28px; background-position: calc(100% - 15px) 13px, calc(100% - 10px) 13px; }
+html.knurl select.edit option { background: var(--band); color: var(--fg); }
+html.knurl textarea.edit { padding: 8px 10px; }
+html.knurl .chip { font: 500 10.5px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border: 0; border-radius: 999px; color: var(--kmuted); background: transparent; }
+html.knurl .chip:hover { color: var(--fg); }
+html.knurl .chip.on { color: var(--ink); background: linear-gradient(180deg, var(--pill-hi), var(--pill-lo)); box-shadow: 0 0 10px var(--glow-soft); }
+html.knurl .search .chip { background: transparent; }
+html.knurl .search .chip.on { background: linear-gradient(180deg, var(--pill-hi), var(--pill-lo)); }
+html.knurl .seg { padding: 3px; gap: 2px; border-radius: 999px; background: var(--well); box-shadow: inset 0 1px 3px var(--inset); }
+html.knurl .seg .chip, html.knurl .seg .chip:first-child, html.knurl .seg .chip:last-child { border-radius: 999px; }
+
+/* buttons: raised bands; the primary action is the one metal button */
+html.knurl .btn { height: 30px; border: 1px solid var(--hair); border-radius: 8px; padding: 0 12px; font-weight: 500; font-size: 12.5px;
+  background: linear-gradient(180deg, var(--band-hi), var(--band)); box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 2px 6px rgba(0,0,0,.3); }
+html.knurl.light .btn { box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 1px 4px rgba(30,35,45,.15); }
+html.knurl .btn:hover { filter: brightness(1.08); }
+html.knurl .btn.primary { color: var(--ink); border-color: var(--silver-edge);
+  background: radial-gradient(120% 140% at 40% 20%, var(--silver-hi), var(--silver) 60%, var(--silver-lo)); box-shadow: 0 0 14px var(--glow-soft), 0 2px 6px rgba(0,0,0,.35); }
+html.knurl .btn.danger { color: var(--danger); }
+html.knurl .btn kbd { font: 500 9.5px/1 var(--f-mono); color: var(--kmuted); background: var(--well); border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; }
+html.knurl .btn.primary kbd { color: var(--ink); background: rgba(0,0,0,.08); border-color: rgba(0,0,0,.18); }
+html.knurl.light .btn.primary kbd { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); }
+html.knurl .btn:focus-visible, html.knurl .chip:focus-visible, html.knurl .tr:focus-visible, html.knurl .ch:focus-visible { outline: 0; box-shadow: 0 0 0 1px var(--glow), 0 0 10px var(--glow-soft); }
+html.knurl .iconbtn { border-radius: 6px; }
+
+/* badges: mono chips in a well */
+html.knurl .badge { font: 500 10px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; color: var(--soft); background: var(--well); }
+html.knurl .badge.kind { background: var(--well); color: var(--soft); font-weight: 500; line-height: 1; }
+html.knurl .badge.accent { color: var(--ink); background: linear-gradient(180deg, var(--pill-hi), var(--pill-lo)); }
+
+/* list: mono uppercase header, the selected row takes the ring's hatch with a glowing notch */
+html.knurl .split { border-top: 1px solid var(--edge); }
+html.knurl .table .hdr { height: 32px; font: 500 10.5px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); background: var(--desk); border-bottom: 1px solid var(--edge); padding: 0 14px; }
+html.knurl .table .hdr .sorted { color: var(--soft); }
+html.knurl .tr { height: 36px; padding: 0 14px; border-bottom: 1px solid var(--rowline); color: var(--soft); position: relative; }
+html.knurl .tr .mono { color: var(--fg); }
+html.knurl .tr .dim { color: var(--kmuted); font-size: 12px; }
+html.knurl .tr:hover { background: var(--khover); }
+html.knurl .tr.sel { background: repeating-linear-gradient(45deg, var(--hatch-a) 0 1.2px, transparent 1.2px 5px), var(--sel); box-shadow: none; color: var(--fg); }
+html.knurl .tr.sel::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--glow); box-shadow: 0 0 10px var(--glow); }
+html.knurl .tr .thumb { border-radius: 4px; background: var(--well); }
+
+/* preview pane */
+html.knurl .preview { background: var(--desk); border-left: 1px solid var(--edge); }
+html.knurl .preview .ph { border-bottom: 1px solid var(--edge); color: var(--kmuted); }
+html.knurl .preview .body { margin: 12px; padding: 12px 14px; border-radius: 10px; background: var(--well); box-shadow: inset 0 1px 3px var(--inset); line-height: 1.6; color: var(--fg); }
+html.knurl .preview .body.image { background: radial-gradient(circle at 30% 30%, var(--band), var(--well) 70%); }
+html.knurl .preview .body.image img { border-radius: 8px; box-shadow: 0 8px 24px var(--drop); }
+html.knurl .preview .actions { gap: 8px; padding: 12px 14px; border-top: 1px solid var(--edge); background: var(--bar); }
+html.knurl .preview .props { padding: 0 12px 10px; }
+
+/* status bar */
+html.knurl .status { height: 28px; font: 11.5px var(--f-mono); color: var(--faint); background: var(--chrome); border-top: 1px solid var(--edge2); padding: 0 14px; }
+
+/* organizer channels: each channel is a numbered knob; the selected one is metal */
+html.knurl .channels { background: var(--panel); border-right: 1px solid var(--edge); }
+html.knurl .channels .head { height: 38px; font: 500 10.5px var(--f-mono); letter-spacing: .14em; color: var(--kmuted); border-bottom: 1px solid var(--edge); }
+html.knurl .channels .list { padding: 6px 8px; }
+html.knurl .channels .ch { height: 40px; gap: 10px; padding: 0 8px; margin-bottom: 2px; border-radius: 10px; color: var(--soft); position: relative; }
+html.knurl .ch .n { width: 26px; height: 26px; flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center; font: 600 11px var(--f-mono); color: var(--soft);
+  background: var(--band); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px var(--edge); }
+html.knurl .ch .cnt { font: 11px var(--f-mono); color: var(--faint); }
+html.knurl .channels .ch:hover { background: var(--khover); }
+html.knurl .ch.sel { color: var(--fg); background: repeating-linear-gradient(45deg, var(--hatch-a) 0 1.2px, transparent 1.2px 5px), var(--sel); box-shadow: inset 0 0 0 1px var(--sel-ring); }
+html.knurl .ch.sel .n { color: var(--ink); background: radial-gradient(circle at 40% 35%, var(--silver-hi), var(--silver) 55%, var(--silver-lo)); box-shadow: 0 0 0 2px var(--edge), 0 0 12px var(--glow-soft); }
+html.knurl .ch.active .name::after { color: var(--glow); text-shadow: 0 0 8px var(--glow); }
+html.knurl .ch.drop { outline: 1px dashed var(--glow); }
+html.knurl .channels .foot { font-size: 11.5px; color: var(--faint); border-top: 1px solid var(--edge); }
+
+/* sheets, cards, menus, toast */
+html.knurl .sheet { background: rgba(0,0,0,.45); }
+html.knurl.light .sheet { background: rgba(30,35,45,.25); }
+html.knurl .card { background: var(--desk); border: 1px solid var(--edge2); border-radius: 12px; box-shadow: 0 24px 60px var(--drop); overflow: hidden; }
+html.knurl .card .h { font-weight: 600; padding: 14px 16px 8px; }
+html.knurl .card .ch { height: 36px; margin: 0 8px; padding: 0 8px; border-radius: 8px; }
+html.knurl .card .ch:hover { background: var(--khover); }
+html.knurl .card .newch { color: var(--glow); }
+html.knurl .card .footer { background: var(--chrome); border-top: 1px solid var(--edge2); border-radius: 0; }
+html.knurl .check input, html.knurl .card .radio input { border: 0; background: var(--well); box-shadow: inset 0 1px 3px var(--inset), 0 0 0 1px var(--line); }
+html.knurl .check input:checked { background: radial-gradient(circle at 40% 35%, var(--silver-hi), var(--silver-lo)); box-shadow: 0 0 8px var(--glow-soft); }
+html.knurl .check input:checked::before { border-color: var(--ink); }
+html.knurl .card .radio input:checked { box-shadow: inset 0 1px 3px var(--inset), 0 0 0 1px var(--glow); }
+html.knurl .card .radio input:checked::before { background: var(--glow); box-shadow: 0 0 6px var(--glow); }
+html.knurl .menu { background: var(--band); border: 1px solid var(--edge2); border-radius: 10px; box-shadow: 0 14px 40px var(--drop); padding: 5px; }
+html.knurl .menu .mi { border-radius: 6px; height: 30px; }
+html.knurl .menu .mi:hover { background: var(--sel); }
+html.knurl .menu .mi .k { font-family: var(--f-mono); }
+html.knurl .menu .mh { font-family: var(--f-mono); letter-spacing: .12em; color: var(--faint); }
+html.knurl .menu .sep { background: var(--line); }
+html.knurl .toast { background: var(--band); border: 1px solid var(--edge2); border-radius: 999px; padding: 8px 16px; box-shadow: 0 0 0 1px var(--edge), 0 10px 30px var(--drop), 0 0 14px var(--glow-soft); }
+html.knurl .empty { color: var(--kmuted); }
+html.knurl ::-webkit-scrollbar-thumb { background: var(--line); background-clip: padding-box; }

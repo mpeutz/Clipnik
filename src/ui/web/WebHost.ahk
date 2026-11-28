@@ -119,7 +119,10 @@ class WebHost {
 	}
 
 	ThemeScript() {
-		return "document.documentElement.style.cssText += '" Theme.CssVars() "';document.documentElement.classList.toggle('dark'," (Theme.IsDark ? "true" : "false") ");document.documentElement.classList.toggle('light'," (Theme.IsDark ? "false" : "true") ");"
+		global ini_ringRenderer
+		; SPIKE: with the web ring on, the pages take the Knurl look (ui/common/knurl-win.css, all under html.knurl)
+		knurl := (IsSet(ini_ringRenderer) && ini_ringRenderer = "web") ? "document.documentElement.classList.add('knurl');" : ""
+		return knurl "document.documentElement.style.cssText += '" Theme.CssVars() "';document.documentElement.classList.toggle('dark'," (Theme.IsDark ? "true" : "false") ");document.documentElement.classList.toggle('light'," (Theme.IsDark ? "false" : "true") ");"
 	}
 
 	ApplyTheme() {

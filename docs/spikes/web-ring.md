@@ -66,6 +66,10 @@ With `RingRenderer=web`, Settings opens as a Knurl web page (`ui/settings/`) in 
 - Keys: Esc cancels, Enter in a text field is OK, Ctrl+Tab switches pages.
 - If the page can't open, the native Settings window opens instead.
 
+## History and Organizer (step 4)
+
+With `RingRenderer=web`, WebHost adds a `knurl` class to every page, and `ui/common/knurl-win.css` (all rules under `html.knurl`) restyles History and the Channel Organizer: wells for search and fields, pill toggles, the metal primary button, the hatched selection with the glowing notch, mono headers and status bar, and numbered channel knobs. No markup or behavior changes; without the setting the file does nothing.
+
 ## Known limits of the spike
 
 - Settings follows light or dark but keeps the Knurl orange glow, not a custom accent.
