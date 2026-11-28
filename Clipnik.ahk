@@ -249,6 +249,7 @@ if (ini_ringRenderer = "web") {    ; SPIKE: load the web ring, paste card and to
 	SetTimer(WebRing_Prewarm, -200)    ; the ring first: until it is warm (about 1 s) an open falls back to the native ring
 	SetTimer(WebCard.Prewarm.Bind(WebCard), -1400)
 	SetTimer(WebToast.Prewarm.Bind(WebToast), -1800)
+	SetTimer(WebTray.Prewarm.Bind(WebTray), -2400)
 }
 TrayCard.Init()
 
@@ -2241,6 +2242,7 @@ Receive_WM_COPYDATA(wParam, lParam, *) {
 #Include %A_ScriptDir%\src\ui\web\WebCard.ahk
 #Include %A_ScriptDir%\src\ui\web\WebToast.ahk
 #Include %A_ScriptDir%\src\ui\web\WebSettings.ahk
+#Include %A_ScriptDir%\src\ui\web\WebTray.ahk
 #Include %A_ScriptDir%\src\ui\web\HistoryWin.ahk
 #Include %A_ScriptDir%\src\ui\web\HelpWin.ahk
 #Include %A_ScriptDir%\lib\pluginManager.ahk

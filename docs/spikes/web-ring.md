@@ -70,6 +70,11 @@ With `RingRenderer=web`, Settings opens as a Knurl web page (`ui/settings/`) in 
 
 With `RingRenderer=web`, WebHost adds a `knurl` class to every page, and `ui/common/knurl-win.css` (all rules under `html.knurl`) restyles History and the Channel Organizer: wells for search and fields, pill toggles, the metal primary button, the hatched selection with the glowing notch, mono headers and status bar, and numbered channel knobs. No markup or behavior changes; without the setting the file does nothing.
 
+## Help and the tray menu (step 5)
+
+- Help takes the same Knurl layer as History and Organizer (`ui/common/knurl-win.css`).
+- The tray menu card is a web overlay (`ui/tray/`, `src/ui/web/WebTray.ahk`) once its page is warm. `TrayCard` keeps the menu content, so both cards list the same items. The host lays the cards out with fixed row heights and hit-tests the mouse itself; the overlay never takes focus, so keys come from TrayCard's existing hotkeys, a click is a press and release on the same row, and a press outside closes the card.
+
 ## Known limits of the spike
 
 - Settings follows light or dark but keeps the Knurl orange glow, not a custom accent.
