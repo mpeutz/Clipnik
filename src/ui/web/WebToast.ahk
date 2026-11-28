@@ -38,6 +38,7 @@ class WebToast {
 	; the record Toast.cards keeps for a web toast
 	static Make(text, kind, slot, extra := "") {
 		WebToast.nextId += 1
+		orig := {text: text, kind: kind, extra: extra}   ; kept so the toast can be redrawn natively if the overlay fails
 		gl := Toast.Glyph(kind)
 		text := StrReplace(StrReplace(text, "`r`n", " "), "`n", " ")
 		pill := ""
@@ -53,14 +54,16 @@ class WebToast {
 				act := extra.action.label, fn := extra.action.fn
 		}
 		return {web: true, id: WebToast.nextId, text: text, pill: pill, glyph: Theme.Icon(gl[1]), tone: gl[2], busy: kind = "busy" ? 1 : 0
-			, label: label, swatch: swatch, act: act, fn: fn, slot: slot, timer: "", w: 0, h: 0}
+			, label: label, swatch: swatch, act: act, fn: fn, slot: slot, timer: "", w: 0, h: 0, orig: orig}
 	}
 
 	; send the visible web toasts to the page; the answer places the window
 	static Sync() {
 		ov := WebToast.ov
-		if !ov || !ov.Ready()
+		if !ov || !ov.Ready() {
+			WebToast.Demote()
 			return
+		}
 		try {
 			corner := Toast.Position != "cursor"
 			items := []
@@ -83,8 +86,34 @@ class WebToast {
 			WebToast.seq += 1
 			WebToast.pending[WebToast.seq] := {mx: mx, my: my, corner: corner}
 			ov.Post("state", Map("seq", WebToast.seq, "items", items, "corner", corner ? 1 : 0, "dark", Theme.IsDark ? 1 : 0))
-		} catch as e
+		} catch as e {
 			ov.Fail("Sync", e)
+			WebToast.Demote()
+		}
+	}
+
+	; the overlay failed (or was never ready): turn every web toast into a native card in place, so its timer,
+	; slot and place in Toast.cards keep working and Toast.Layout places it with the native ones
+	static Demote() {
+		for card in Toast.cards.Clone() {
+			if !card.HasProp("web")
+				continue
+			try {
+				n := Toast.Create(card.orig.text, card.orig.kind, card.slot, card.orig.extra)
+				card.gui := n.gui, card.w := n.w, card.h := n.h
+				card.DeleteProp("web")
+			} catch {   ; no native card either: drop it rather than leave a record Layout cannot place
+				if card.timer
+					SetTimer(card.timer, 0)
+				for i, c in Toast.cards
+					if (c = card) {
+						Toast.cards.RemoveAt(i)
+						break
+					}
+			}
+		}
+		WebToast.acts := []
+		try WebToast.Watch()
 	}
 
 	static OnSize(data) {

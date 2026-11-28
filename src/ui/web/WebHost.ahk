@@ -256,31 +256,6 @@ class WebHost {
 	}
 }
 
-; Runs first when Clipnik exits or restarts (registered with OnExit(..., -1) at startup): closes every WebView2
-; controller while the message loop still runs. Left to the end of the script, releasing them can wait on the
-; browser processes with nobody pumping messages, and the old instance then never closes ("Could not close the
-; previous instance").
-WebUi_Shutdown(*) {
-	ctrls := []
-	try ctrls.Push(WebRing.ctrl)
-	for ov in [WebCard.ov, WebToast.ov, WebTray.ov]
-		try ctrls.Push(ov.ctrl)
-	for hwnd, h in WebHost.hosts
-		try ctrls.Push(h.ctrl)
-	for c in ctrls {
-		if !IsObject(c)
-			continue
-		try c.IsVisible := false
-		try c.Close()
-	}
-	try WebRing.ctrl := ""
-	for ov in [WebCard.ov, WebToast.ov, WebTray.ov]
-		try ov.ctrl := "", ov.core := ""
-	for hwnd, h in WebHost.hosts
-		try h.ctrl := "", h.core := ""
-	return 0   ; never cancels the exit
-}
-
 ; [Advanced] PrewarmWebViews=1: both pages are created hidden a few seconds after startup
 WebHost_Prewarm() {
 	if !WebHost.Available()

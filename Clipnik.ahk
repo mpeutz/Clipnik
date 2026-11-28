@@ -244,7 +244,8 @@ if ini_prewarmWebViews
 	SetTimer(WebHost_Prewarm, -3000)
 Hud.Web := WebCard, Toast.Web := WebToast   ; SPIKE: web paste card and toasts, also only with RingRenderer=web
 Ring.Renderer := WebRing         ; SPIKE: the web ring, used only with [Advanced] RingRenderer=web
-WebRing.Log("start: RingRenderer=" ini_ringRenderer " (read from " A_ScriptDir "\settings.ini)")   ; SPIKE: proves which setting was picked up
+if (ini_ringRenderer = "web")
+	WebRing.Log("start: RingRenderer=" ini_ringRenderer " (read from " A_ScriptDir "\settings.ini)")   ; SPIKE: proves which setting was picked up
 if (ini_ringRenderer = "web") {    ; SPIKE: load the web ring, paste card and toasts before their first use
 	SetTimer(WebRing_Prewarm, -200)    ; the ring first: until it is warm (about 1 s) an open falls back to the native ring
 	SetTimer(WebCard.Prewarm.Bind(WebCard), -1400)
@@ -958,7 +959,7 @@ manualClipboardTimer(*) {
 ; Esc closes either. Ctrl stays held throughout; releasing it pastes with the current format and closes the menu.
 Formatting(*) {
 	global
-	local kind, m, picked, letter, pre, trg, list
+	local kind, m, picked, letter, pre, trg, list, webCard
 	if !is_pstMode_active
 		return
 	kind := (temp_clipboard != "") ? ClipType.Of(CN.NG, realActive) : ""
@@ -972,10 +973,19 @@ Formatting(*) {
 		; Z, Esc and Enter close it: none of them is a format letter, so they fall through unchanged below
 		list := Hud.MenuFromRing(m.items, pre, ["Esc", pastemodekey.z, "Enter"])
 		picked := RegExReplace(Hud.Menu(list.items, list.keys, TXT.HUD_formatTitle), "^[~*$!^+#<>]*")
-	} else
-		picked := Ring.Pick(m.items, {prefix: pre, trigger: trg, triggerHotkey: pre pastemodekey.z
-			, dim: Hud.g.Hwnd, until: Formatting_Ended, idleTitle: curPformat != "" ? curPformat : TXT.HUD_formatOriginal
-			, idleSub: TXT.RNG_activeFormat})
+	} else {
+		webCard := IsObject(Hud.Web) && Hud.Web.shown   ; SPIKE: the web card fades itself; Hud.g is hidden then
+		if webCard
+			Hud.Web.Fade(true)
+		try {
+			picked := Ring.Pick(m.items, {prefix: pre, trigger: trg, triggerHotkey: pre pastemodekey.z
+				, dim: webCard ? 0 : Hud.g.Hwnd, until: Formatting_Ended, idleTitle: curPformat != "" ? curPformat : TXT.HUD_formatOriginal
+				, idleSub: TXT.RNG_activeFormat})
+		} finally {
+			if webCard
+				Hud.Web.Fade(false)
+		}
+	}
 	pasteLock_resume()
 	if !is_pstMode_active      ; Ctrl was released while the menu was open: the paste already happened
 		return

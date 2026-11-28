@@ -43,10 +43,14 @@ class WebOverlay {
 		return "https://files.clipnik/" WebOverlay.UrlEncode(rel) "?v=" v
 	}
 
-	static UrlEncode(s) {
+	static UrlEncode(s) {   ; percent-encodes the UTF-8 bytes, so a non-ASCII folder name still makes a valid URL
+		buf := Buffer(StrPut(s, "UTF-8"))
+		n := StrPut(s, buf, "UTF-8") - 1
 		out := ""
-		loop parse s
-			out .= RegExMatch(A_LoopField, "[A-Za-z0-9/._~-]") ? A_LoopField : Format("%{:02X}", Ord(A_LoopField))
+		loop n {
+			b := NumGet(buf, A_Index - 1, "UChar")
+			out .= (b >= 0x30 && b <= 0x39) || (b >= 0x41 && b <= 0x5A) || (b >= 0x61 && b <= 0x7A) || InStr("/._~-", Chr(b)) ? Chr(b) : Format("%{:02X}", b)
+		}
 		return out
 	}
 

@@ -34,7 +34,7 @@ class Ring {
 			Ring.web := false
 			rend.Fail("Open", e)
 		}
-		else if (IsObject(rend) && rend.Enabled())
+		if (!Ring.web && IsObject(rend) && rend.Enabled() && !rend.failed)   ; not warm yet: start it for the next open
 			SetTimer(rend.Prewarm.Bind(rend), -50)
 		Ring.timingT0 := Ring.Ms()
 		Ring.Window()

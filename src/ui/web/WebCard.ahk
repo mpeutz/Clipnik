@@ -36,9 +36,12 @@ class WebCard {
 			d := WebCard.Data(state, wr - wl)
 			WebCard.seq += 1, seq := WebCard.seq
 			d["seq"] := seq, d["fresh"] := WebCard.shown ? 0 : 1
+			if !WebCard.shown   ; until the page answers, GetPos reports the anchor, not the last card's place
+				WebCard.rect := [ax, ay, 0, 0]
 			WebCard.pending[seq] := {at: Ring.Ms(), ax: ax, ay: ay, wl: wl, wt: wt, wr: wr, wb: wb}
 			ov.Post("state", d)
 			WebCard.shown := true
+			SetTimer(WebCard.SizeTimeout.Bind(WebCard, seq), -1000)   ; the page must answer, or the card goes native
 			; no waiting for the answer here: the page's message is only handled once this thread returns (a wait
 			; measured 80 ms of pure delay on a real machine), so OnSize places the card a few ms later
 			return true
@@ -80,11 +83,27 @@ class WebCard {
 	static Hide() {
 		if !WebCard.shown
 			return
-		WebCard.shown := false, WebCard.pending := Map(), WebCard.lastCh := ""
+		WebCard.shown := false, WebCard.pending := Map(), WebCard.lastCh := "", WebCard.rect := [0, 0, 0, 0]
 		try {
 			WebCard.ov.SetRegion([])
 			WebCard.ov.Post("hide")
 		}
+	}
+
+	; render #seq got no size answer in time (the page hung or crashed): stop using the web card and redraw natively
+	static SizeTimeout(seq) {
+		if !WebCard.shown || !WebCard.pending.Has(seq)
+			return
+		WebCard.ov.Fail("Render", Error("the page did not answer render #" seq " within 1 s"))
+		WebCard.Hide()
+		if Hud.visible
+			try Hud.Render(Hud.State)
+	}
+
+	; fade the card while the format ring is open over it (the native card gets alpha 128 from Ring.Pick's dim)
+	static Fade(on) {
+		if WebCard.shown
+			try WebCard.ov.Post("fade", Map("on", on ? 1 : 0))
 	}
 
 	static GetPos(&x, &y, &w, &h) {

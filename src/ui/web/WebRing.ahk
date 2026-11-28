@@ -332,9 +332,16 @@ class WebRing {
 	static Log(text) {
 		; a viewer that holds the file open (an editor, a file manager's preview pane) makes appends fail; lines wait
 		; in memory and go out with the next append that works, so none are lost
-		static pending := ""
+		static pending := "", rotated := false
 		pending .= FormatTime(, "HH:mm:ss") " " text "`n"
 		try DirCreate(A_Temp "\Clipnik")
+		if !rotated {   ; once per run: past 1 MB the log starts over, keeping the previous one as webring.old.log
+			rotated := true
+			try {
+				if (FileGetSize(A_Temp "\Clipnik\webring.log") > 1048576)
+					FileMove(A_Temp "\Clipnik\webring.log", A_Temp "\Clipnik\webring.old.log", 1)
+			}
+		}
 		try {
 			FileAppend(pending, A_Temp "\Clipnik\webring.log", "UTF-8-RAW")
 			pending := ""

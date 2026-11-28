@@ -10,7 +10,7 @@
 
 class WebTray {
 	static ov := "", isOpen := false, cards := [], hover := "", hoverSince := 0, sel := ""
-	static rev := 0, origin := [0, 0], bounds := [0, 0, 0, 0], lastMx := -1, lastMy := -1, wasDown := false, pressAt := "", pollFn := ""
+	static rev := 0, origin := [0, 0], bounds := [0, 0, 0, 0], lastMx := -1, lastMy := -1, wasDown := false, pressAt := "", pollFn := "", fg := 0, openedAt := 0
 	static W := 280, SubW := 240, Pad := 8, IconH := 62, RuleH := 9, HeadH := 40, RowH := 32, SepH := 9, M := 24
 	static WinW := 860, WinH := 980
 
@@ -102,6 +102,7 @@ class WebTray {
 		WebTray.hover := "", WebTray.sel := "", WebTray.pressAt := ""
 		WebTray.wasDown := GetKeyState("LButton", "P") || GetKeyState("RButton", "P")
 		WebTray.lastMx := -1, WebTray.lastMy := -1
+		WebTray.fg := WinExist("A"), WebTray.openedAt := A_TickCount
 		WebTray.ov.MoveTo(ox, oy)
 		WebTray.Sync()
 		if !WebTray.pollFn
@@ -243,6 +244,15 @@ class WebTray {
 	static Poll(*) {
 		if !WebTray.isOpen
 			return
+		; focus moved away (Alt+Tab, a hotkey): close, so the menu keys stop being taken. The first half second only
+		; follows the foreground, because clicking the tray icon can settle activation just after the open.
+		fg := WinExist("A")
+		if (A_TickCount - WebTray.openedAt < 500)
+			WebTray.fg := fg
+		else if (fg != WebTray.fg) {
+			WebTray.Close()
+			return
+		}
 		CoordMode("Mouse", "Screen")
 		MouseGetPos(&mx, &my)
 		hit := WebTray.HitTest(mx, my)
@@ -337,4 +347,30 @@ class WebTray {
 				return true
 		return false
 	}
+}
+
+; Lives here, not in WebHost.ahk, because it names every web class and tests include WebHost.ahk alone.
+; Runs first when Clipnik exits or restarts (registered with OnExit(..., -1) at startup): closes every WebView2
+; controller while the message loop still runs. Left to the end of the script, releasing them can wait on the
+; browser processes with nobody pumping messages, and the old instance then never closes ("Could not close the
+; previous instance").
+WebUi_Shutdown(*) {
+	ctrls := []
+	try ctrls.Push(WebRing.ctrl)
+	for ov in [WebCard.ov, WebToast.ov, WebTray.ov]
+		try ctrls.Push(ov.ctrl)
+	for hwnd, h in WebHost.hosts
+		try ctrls.Push(h.ctrl)
+	for c in ctrls {
+		if !IsObject(c)
+			continue
+		try c.IsVisible := false
+		try c.Close()
+	}
+	try WebRing.ctrl := ""
+	for ov in [WebCard.ov, WebToast.ov, WebTray.ov]
+		try ov.ctrl := "", ov.core := ""
+	for hwnd, h in WebHost.hosts
+		try h.ctrl := "", h.core := ""
+	return 0   ; never cancels the exit
 }

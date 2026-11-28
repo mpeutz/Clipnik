@@ -153,8 +153,7 @@ save_Settings(v) {
 	ini_write("Main", "MenuStyle", v["MenuStyle"], 0)
 	if v.Has("Style") {
 		ini_write("Main", "Style", v["Style"], 0)   ; read at the next start (see load_Settings)
-		if (v["Style"] != ini_style)
-			SetTimer(Settings_AskRestart, -300)      ; from a timer: Settings may be a web page whose message handler is still running
+		Settings_StyleChanged(v["Style"])
 	}
 	ini_write("Advanced", "beepFrequency", v["beepFrequency"], 0)
 	ini_write("Advanced", "Show_pasting_tip", v["Show_pasting_tip"], 0)
@@ -206,6 +205,20 @@ save_Settings(v) {
 	if v.Has("Rules")
 		Rules.Save(v["Rules"])
 	;load_Settings() then loads the saved values into the globals
+}
+
+; asks once per new Style: Apply then OK (or a second Apply) with the same pending change does not ask again
+Settings_StyleChanged(style) {
+	global ini_style
+	static asked := ""
+	if (style = ini_style) {   ; back to the style this run uses: nothing to restart for
+		asked := ""
+		return
+	}
+	if (style = asked)
+		return
+	asked := style
+	SetTimer(Settings_AskRestart, -300)   ; from a timer: Settings may be a web page whose message handler is still running
 }
 
 ; the Style changed: it takes effect after a restart, so offer one (the same question as the Ignored windows list)

@@ -1,6 +1,7 @@
 // card.js - SPIKE: the Knurl paste card. Draws what src/ui/web/WebCard.ahk sends and answers with the card's
 // layout box, so the host can place the window and open its region around the card.
 //   host -> page  state {seq, fresh, mode, dark, width, head, search, body, modeText, keys, tags, dim, peeks, dir, icons}
+//                 fade {on}   hide   warm
 //                 hide | warm {dark}
 //   page -> host  size {seq, x, y, w, h} | ready | warmed
 (() => {
@@ -80,7 +81,9 @@
     } else answer(s.seq);
   });
 
-  bridge.on("hide", () => { card.innerHTML = ""; card.className = ""; });
+  bridge.on("hide", () => { card.innerHTML = ""; card.className = ""; card.style.opacity = ""; });
+  // the format ring is open over the card: fade it like the native card (alpha 128)
+  bridge.on("fade", f => { card.style.opacity = f && f.on ? "0.5" : ""; });
 
   bridge.on("warm", w => {
     show({ fresh: 1, dark: w && w.dark, width: 420, mode: "normal", dir: 1, icons: {},
