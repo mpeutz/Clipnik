@@ -18,6 +18,7 @@ class Toast {
 	static Height := 32
 	static Gap := 8
 	static Margin := 16
+	static Web := ""            ; SPIKE: WebToast, set by Clipnik.ahk (tests load this file alone)
 
 	static Show(text, ms := 1500, kind := "info", slot := "", extra := "") {
 		if (text = "")
@@ -28,7 +29,7 @@ class Toast {
 			Toast.Remove(Toast.cards[1])
 		if (ms = 0 && kind = "info")
 			kind := "busy"
-		card := Toast.Create(text, kind, slot, extra)
+		card := (IsObject(Toast.Web) && Toast.Web.Use()) ? Toast.Web.Make(text, kind, slot, extra) : Toast.Create(text, kind, slot, extra)   ; SPIKE: web toasts with RingRenderer=web
 		Toast.cards.Push(card)
 		Toast.Layout()
 		if (ms > 0)
@@ -116,6 +117,8 @@ class Toast {
 	}
 
 	static Layout() {
+		if IsObject(Toast.Web)
+			Toast.Web.Sync()   ; SPIKE: the web toasts (cards with .web) are laid out by their page
 		s := Theme.Scale
 		if (Toast.Position = "cursor") {
 			Toast.LayoutAtCursor()
@@ -125,6 +128,8 @@ class Toast {
 		y := bottom - Round(Toast.Margin * s)
 		loop Toast.cards.Length {
 			card := Toast.cards[Toast.cards.Length - A_Index + 1]   ; newest at the bottom
+			if card.HasProp("web")
+				continue
 			y -= card.h
 			x := right - Round(Toast.Margin * s) - card.w
 			Theme.ShowPopup(card.gui, x, y, card.w, card.h)
@@ -142,7 +147,8 @@ class Toast {
 		x := mx + Round(16 * s), y := my + Round(20 * s)
 		total := 0, widest := 0
 		for card in Toast.cards
-			total += card.h + Round(Toast.Gap * s), widest := Max(widest, card.w)
+			if !card.HasProp("web")
+				total += card.h + Round(Toast.Gap * s), widest := Max(widest, card.w)
 		if (x + widest > r - 8)
 			x := mx - Round(16 * s) - widest
 		if (y + total > b - 8)
@@ -150,6 +156,8 @@ class Toast {
 		x := Max(l, x), y := Max(t, y)
 		loop Toast.cards.Length {
 			card := Toast.cards[Toast.cards.Length - A_Index + 1]   ; newest first
+			if card.HasProp("web")
+				continue
 			Theme.ShowPopup(card.gui, x, y, card.w, card.h)
 			y += card.h + Round(Toast.Gap * s)
 		}

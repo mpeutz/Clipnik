@@ -1,0 +1,46 @@
+<!doctype html>
+<html data-k="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Clipnik Toasts</title>
+  <!-- Web overlay spike: the Knurl copy toasts in a see-through, never-focused overlay (src/ui/web/WebToast.ahk).
+       Toast.ahk owns the list, timers and actions; this page lays out the stack it is sent. -->
+  <script src="../common/bridge.js"></script>
+  <link rel="stylesheet" href="../overlay/knurl.css">
+  <style>
+    #stack { position: absolute; left: 24px; top: 24px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+    #stack.corner { align-items: flex-end; }
+    .toast { position: relative; isolation: isolate; --tg: 255,122,61; display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px 0 7px;
+      border-radius: 999px; max-width: 420px; font-size: 13px; white-space: nowrap;
+      background: linear-gradient(180deg, var(--raise1), var(--raise2)); border: 1px solid var(--hair); box-shadow: 0 10px 26px var(--drop), inset 0 1px 0 rgba(255,255,255,.06); }
+    .toast > * { position: relative; z-index: 1; }
+    .toast .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .toast .ch { font-size: 11px; color: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+    .toast .lb { font-size: 11px; color: var(--muted); display: inline-flex; align-items: center; }
+    .toast .act { font-size: 11.5px; font-weight: 600; color: var(--ink); background: linear-gradient(180deg, var(--pill-hi), var(--pill-lo)); border-radius: 999px; padding: 3px 10px; }
+    .toast.warn { --tg: 255,190,80; } .toast.warn .knob { box-shadow: 0 0 0 2px var(--edge), 0 0 10px rgba(255,190,80,.5); }
+    .toast.danger { --tg: 255,93,93; } .toast.danger .knob { box-shadow: 0 0 0 2px var(--edge), 0 0 10px rgba(255,93,93,.5); }
+    .toast.busy .knob .ic { animation: spin 1.2s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+    .toast.in { animation: toastIn .5s cubic-bezier(.2,.9,.3,1.2) both; }
+    @keyframes toastIn { from { opacity: 0; transform: translate(-10px, 6px) scale(.96); } }
+    #stack.corner .toast.in { animation-name: toastInCorner; }
+    @keyframes toastInCorner { from { opacity: 0; transform: translate(10px, 6px) scale(.96); } }
+    /* arrival glow: the knob flares, then a warm light sweeps left to right across the face and along the rim */
+    .toast.in::before, .toast.in::after { content: ""; position: absolute; pointer-events: none; border-radius: inherit; background-repeat: no-repeat; }
+    .toast.in::before { inset: 0; z-index: 0;
+      background-image: linear-gradient(90deg, transparent, rgba(var(--tg),0) 10%, rgba(var(--tg),.22) 45%, rgba(var(--tg),.32) 50%, rgba(var(--tg),.22) 55%, transparent 90%);
+      background-size: 55% 100%; animation: toastSweep 1s .18s cubic-bezier(.45,.05,.35,1) both; }
+    .toast.in::after { inset: -1px; padding: 1px; z-index: 2;
+      background-image: linear-gradient(90deg, transparent, rgba(var(--tg),.95) 50%, transparent);
+      background-size: 40% 100%; animation: toastSweep 1s .18s cubic-bezier(.45,.05,.35,1) both;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    @keyframes toastSweep { 0% { background-position: -120% 0; opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { background-position: 220% 0; opacity: 0; } }
+    .toast.in .knob { animation: toastFlare .9s ease-out both; }
+    @keyframes toastFlare { 0% { box-shadow: 0 0 0 2px var(--edge), 0 0 0 rgba(var(--tg),0); } 25% { box-shadow: 0 0 0 2px var(--edge), 0 0 18px rgba(var(--tg),.85); } 100% { box-shadow: 0 0 0 2px var(--edge), 0 0 10px var(--glow-soft); } }
+  </style>
+</head>
+<body>
+<div id="stack"></div>
+<script src="toast.js"></script>
+</body>
+</html>

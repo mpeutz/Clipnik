@@ -242,10 +242,14 @@ Hud.Init()
 ClipExclusion.Init()
 if ini_prewarmWebViews
 	SetTimer(WebHost_Prewarm, -3000)
+Hud.Web := WebCard, Toast.Web := WebToast   ; SPIKE: web paste card and toasts, also only with RingRenderer=web
 Ring.Renderer := WebRing         ; SPIKE: the web ring, used only with [Advanced] RingRenderer=web
 WebRing.Log("start: RingRenderer=" ini_ringRenderer " (read from " A_ScriptDir "\settings.ini)")   ; SPIKE: proves which setting was picked up
-if (ini_ringRenderer = "web")      ; SPIKE: load the web ring before its first use
+if (ini_ringRenderer = "web") {    ; SPIKE: load the web ring, paste card and toasts before their first use
 	SetTimer(WebRing_Prewarm, -1500)
+	SetTimer(WebCard.Prewarm.Bind(WebCard), -2200)
+	SetTimer(WebToast.Prewarm.Bind(WebToast), -2600)
+}
 TrayCard.Init()
 
 loop
@@ -2233,6 +2237,9 @@ Receive_WM_COPYDATA(wParam, lParam, *) {
 #Include %A_ScriptDir%\lib\vendor\JSON.ahk
 #Include %A_ScriptDir%\src\ui\web\WebHost.ahk
 #Include %A_ScriptDir%\src\ui\web\WebRing.ahk
+#Include %A_ScriptDir%\src\ui\web\WebOverlay.ahk
+#Include %A_ScriptDir%\src\ui\web\WebCard.ahk
+#Include %A_ScriptDir%\src\ui\web\WebToast.ahk
 #Include %A_ScriptDir%\src\ui\web\HistoryWin.ahk
 #Include %A_ScriptDir%\src\ui\web\HelpWin.ahk
 #Include %A_ScriptDir%\lib\pluginManager.ahk

@@ -29,6 +29,7 @@ class Hud {
 	static lineH := 0, monoLineH := 0
 	static lastImage := ""
 	static pressed := ""
+	static Web := ""              ; SPIKE: WebCard, set by Clipnik.ahk (tests load this file alone)
 
 	static Init() {
 		if Hud.g
@@ -235,6 +236,18 @@ class Hud {
 	static Render(state) {
 		Hud.Init()
 		Hud.State := state
+		; SPIKE: with [Advanced] RingRenderer=web the web card draws this render once it is warm (WebCard.ahk);
+		; until then, and after any failure, the native card below draws it
+		if IsObject(Hud.Web) && Hud.Web.Overlay().Enabled() {
+			Hud.AnchorPoint(&wax, &way)
+			Theme.WorkAreaAt(wax, way, &wwl, &wwt, &wwr, &wwb)
+			if Hud.Web.Render(state, wax, way, wwl, wwt, wwr, wwb) {
+				try Hud.g.Hide()
+				Hud.visible := true
+				return
+			}
+			Hud.Web.Hide()
+		}
 		g := Hud.g, c := Hud.c, sc := Theme.Scale
 		pad := Round(14 * sc), gap := Round(8 * sc), rowGap := Round(8 * sc)
 		Hud.AnchorPoint(&ax, &ay)
@@ -525,6 +538,8 @@ class Hud {
 	}
 
 	static Hide() {
+		if IsObject(Hud.Web)
+			Hud.Web.Hide()
 		if Hud.g && Hud.visible {
 			Hud.g.Hide()
 			Hud.visible := false
@@ -541,6 +556,10 @@ class Hud {
 
 	static GetPos(&x, &y, &w, &h) {
 		x := y := w := h := 0
+		if Hud.visible && IsObject(Hud.Web) && Hud.Web.shown {
+			Hud.Web.GetPos(&x, &y, &w, &h)
+			return
+		}
 		if Hud.g && Hud.visible
 			try WinGetPos(&x, &y, &w, &h, "ahk_id " Hud.g.Hwnd)
 	}

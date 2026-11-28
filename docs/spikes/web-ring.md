@@ -46,9 +46,19 @@ If the ring shows a black or solid box instead of a see-through one, quit, add `
 
 The open time is measured from the moment `Ring.Pick` starts to the moment the page reports that the frame has been on screen for two animation frames. It does not include the time from the key press to `Ring.Pick`, which is the same for both renderers.
 
+## Paste card and toasts (step 2)
+
+With `RingRenderer=web` the paste card and the copy toasts are web overlays too, in the same shared browser:
+
+- **`ui/card/`** draws the Knurl paste card in every mode: the clip with one-line peeks of the clips C and V would show, the rolling step when V or C moves, the X modes, search, help, the Z menu, confirm and messages. `Hud.ahk` keeps the state, keys and modes; `src/ui/web/WebCard.ahk` resolves the state to text, the page answers with the card's size, and the window is placed where the native card would go.
+- **`ui/toast/`** draws the copy toasts with the arrival glow. `Toast.ahk` keeps the list, slots, timers and actions; `src/ui/web/WebToast.ahk` sends the list and places the stack by the same rules (near the cursor, or the corner). An action chip such as Open is clicked by watching the left button while it is on screen, because the overlay window never takes input.
+- **`src/ui/web/WebOverlay.ahk`** is the shared see-through window for both, with the same warm-up and focus guard as the ring.
+
+Each falls back to the native one until its page is warm (about 3 s after start) and after any failure. The log gets `card:` and `toast:` lines, including how long a card render takes to reach the screen.
+
 ## Known limits of the spike
 
-- Only the ring is ported. The paste card, toasts and Settings are untouched.
+- Settings is untouched.
 - The window is sized once at startup. Moving to a monitor with a different scale needs a restart.
 - The page uses the Knurl accent (orange) and follows light or dark from Clipnik's theme, but not a custom accent.
 - The ring's browser has its own profile (`%TEMP%\Clipnik\wv2ring`), so it runs as a separate set of processes from History and Organizer. A real build would share one.

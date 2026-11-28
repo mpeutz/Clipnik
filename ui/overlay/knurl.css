@@ -1,0 +1,42 @@
+/* knurl.css - SPIKE: the Knurl look shared by the web overlays (paste card, copy toasts). Taken from the
+   Knurl kit design page. Overlay pages are see-through and never take input: AutoHotkey owns keys and mouse. */
+@font-face { font-family: "lucide"; src: url("https://icons.clipnik/lucide.ttf"); }
+:root {
+  --fg: #e9eaec; --soft: #c3c6cc; --muted: #8d929b; --faint: #5f646d;
+  --well: #121316; --line: #33363c; --hair: rgba(255,255,255,.06);
+  --silver-hi: #fbfbfa; --silver: #dcdddb; --silver-lo: #9c9ea2; --ink: #23262c;
+  --glow: #ff7a3d; --glow-soft: rgba(255,122,61,.35); --edge: #15171b;
+  --raise1: #2c2f35; --raise2: #24262b; --pill-hi: #f3f3f1; --pill-lo: #c7c8ca;
+  --inset: rgba(0,0,0,.6); --drop: rgba(0,0,0,.55); --peek: rgba(0,0,0,.16);
+  --danger: #ff5d5d; --warn: #ffbe50;
+  --f-body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  color-scheme: dark;
+}
+:root[data-k="light"] {
+  --fg: #1d1f24; --soft: #3b3f46; --muted: #676c75; --faint: #9a9ea6;
+  --well: #e1e3e6; --line: #c6c9ce; --hair: rgba(0,0,0,.07);
+  --silver-hi: #6a6e76; --silver: #3d4048; --silver-lo: #1c1e22; --ink: #f4f4f3;
+  --glow: #ff6a2b; --glow-soft: rgba(255,106,43,.38); --edge: #cfd2d6;
+  --raise1: #fbfbfc; --raise2: #eef0f2; --pill-hi: #4a4e56; --pill-lo: #24272c;
+  --inset: rgba(0,0,0,.14); --drop: rgba(30,35,45,.18); --peek: rgba(0,0,0,.03);
+  --danger: #d93a3a; --warn: #c98a12;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; overflow: hidden; }
+body { pointer-events: none; user-select: none; -webkit-user-select: none; cursor: default; color: var(--fg); font: 13px/1.45 var(--f-body); }
+.ic { font-family: "lucide"; font-style: normal; line-height: 1; display: inline-block; }
+.knob { width: 24px; height: 24px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; color: var(--ink);
+  background: radial-gradient(circle at 40% 35%, var(--silver-hi), var(--silver) 55%, var(--silver-lo));
+  box-shadow: 0 0 0 2px var(--edge), 0 0 10px var(--glow-soft); font-size: 12px; }
+kbd { font: 500 10.5px/1 var(--f-mono); color: var(--fg); background: var(--well); border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; display: inline-flex; align-items: center; white-space: nowrap; }
+.chip { font: 500 10.5px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); background: var(--well); border-radius: 999px; padding: 4px 9px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.chip i { width: 6px; height: 6px; border-radius: 50%; display: block; background: var(--k, var(--muted)); }
+.pill-silver { font-weight: 600; font-size: 11.5px; color: var(--ink); background: linear-gradient(180deg, var(--pill-hi), var(--pill-lo)); border-radius: 999px; padding: 3px 10px; box-shadow: 0 0 12px var(--glow-soft); white-space: nowrap; }
+.pill-silver.danger { color: #fff; background: linear-gradient(180deg, #ff7b72, #c93b34); box-shadow: 0 0 12px rgba(255,93,93,.4); }
+.pill-silver.warn { color: #2a1d05; background: linear-gradient(180deg, #ffd27a, #e0a131); box-shadow: 0 0 12px rgba(255,190,80,.4); }
+.pill-silver.plain { box-shadow: none; }
+.well { background: var(--well); border-radius: 8px; box-shadow: inset 0 1px 3px var(--inset); }
+.swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; vertical-align: -2px; margin-right: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
