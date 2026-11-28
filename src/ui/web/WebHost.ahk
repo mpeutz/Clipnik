@@ -86,10 +86,20 @@ class WebHost {
 		return true
 	}
 
+	; SPIKE: with the web ring on, every page uses the ring's browser arguments, so History, Organizer and the ring
+	; share one browser (WebView2 shares it only between environments with the same folder and options).
+	; With the native ring, nothing changes: no extra arguments.
+	static EnvOptions() {
+		global ini_ringRenderer
+		if (IsSet(ini_ringRenderer) && ini_ringRenderer = "web")
+			return {AdditionalBrowserArguments: "--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding"}
+		return 0
+	}
+
 	Build() {
 		dataDir := A_Temp "\Clipnik\wv2"
 		DirCreate(dataDir)
-		env := WebView2.CreateEnvironmentAsync(0, dataDir, "", A_WorkingDir "\lib\vendor\WebView2\WebView2Loader.dll").await()
+		env := WebView2.CreateEnvironmentAsync(WebHost.EnvOptions(), dataDir, "", A_WorkingDir "\lib\vendor\WebView2\WebView2Loader.dll").await()
 		ctrl := env.CreateCoreWebView2ControllerAsync(this.g.Hwnd).await()
 		core := ctrl.CoreWebView2
 		s := core.Settings

@@ -60,6 +60,12 @@
     return T(x, y + 4, w.length > 9 ? w.slice(0, 8) + "…" : w, `fill="${color}" font-size="11" font-weight="${weight}" text-anchor="middle"`);
   }
 
+  // the idle pulse is the only thing that moves once the ring has settled; frames then update just this circle
+  function pulseAt(vis, time) {
+    const pulse = (1 - vis) * (.5 - .5 * Math.cos(time * 1.6));
+    return { r: f(76 + 4 * vis + 26 * pulse), o: f(Math.min(1, .4 + .5 * vis + .45 * pulse)) };
+  }
+
   function render(s) {
     const o = [], a = s.ang, fx = s.fx;
     const wg = i => { if (!fx) return ""; const c = P(104, i * s.step); return ` opacity="${f(fx.wo[i])}" transform="translate(${pt(c)}) scale(${f(fx.ws[i])}) translate(${f(-c[0])} ${f(-c[1])})"`; };
@@ -92,7 +98,7 @@
     });
     // knob: scales in first, the wedges follow
     o.push(fx ? `<g opacity="${f(fx.ho)}" transform="scale(${f(fx.hs)})">` : "<g>");
-    { const pulse = (1 - s.vis) * (.5 - .5 * Math.cos(s.time * 1.6)), [gx, gy] = P(22 * s.vis, a); o.push(`<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(76 + 4 * s.vis + 26 * pulse)}" fill="url(#kn-glow)" opacity="${f(Math.min(1, .4 + .5 * s.vis + .45 * pulse))}"/>`); }
+    { const [gx, gy] = P(22 * s.vis, a), p = pulseAt(s.vis, s.time); o.push(`<circle id="kn-pulse" cx="${f(gx)}" cy="${f(gy)}" r="${p.r}" fill="url(#kn-glow)" opacity="${p.o}"/>`); }
     o.push(`<circle r="58" fill="${K('#15171b')}"/>`);
     o.push(`<circle r="${HUB}" fill="url(#kn-knob)" stroke="${K('#7d7f83')}" stroke-width=".8"/>`);
     let k = ""; for (let d = 0; d < 360; d += 4) { const p1 = P(41, d), p2 = P(46, d); k += `M${pt(p1)}L${pt(p2)}`; }
@@ -147,6 +153,7 @@
   let seq = null;          // {kind: "open"|"level"|"close", at, dir}
   const an = { heat: [], ang: 0, vel: 0, vis: 0, time: 0, prevHover: -1 };
   let raf = 0, last = 0, ackSeq = 0, ackFrames = -1;
+  let dirty = true, hadFx = false, pulseEl = null;   // dirty: a new state or close arrived since the last full draw
   const stats = { frames: 0, slow: 0, maxGap: 0 };
 
   function seqFx(now) {
@@ -183,7 +190,7 @@
       const ease = tau => 1 - Math.exp(-dt / tau);
       for (let i = 0; i < n; i++) {
         const tgt = i === hover ? 1 : 0, v = an.heat[i] || 0, nv = v + (tgt - v) * ease(i === hover ? .07 : .14);
-        an.heat[i] = Math.abs(tgt - nv) < .002 ? tgt : nv; if (an.heat[i] !== tgt) moving = true;
+        an.heat[i] = Math.abs(tgt - nv) < .004 ? tgt : nv; if (an.heat[i] !== tgt) moving = true;
       }
       const vt = hover >= 0 ? 1 : 0; an.vis += (vt - an.vis) * ease(.1); if (Math.abs(vt - an.vis) < .003) an.vis = vt; else moving = true;
       if (hover >= 0) {
@@ -199,7 +206,7 @@
         const wasClose = fx.closing;
         seq = null; prev = null; fx = null;
         if (wasClose) {
-          shown = false; svg.innerHTML = "";
+          shown = false; svg.innerHTML = ""; pulseEl = null;
           bridge.send("closed", { frames: stats.frames, slow: stats.slow, maxGap: Math.round(stats.maxGap) });
         }
       } else if (fx) moving = true;
@@ -212,7 +219,15 @@
           heat: items.map((_, i) => same ? an.heat[i] || 0 : 0), ang: same ? an.ang : 0, vis: same ? an.vis : 0, time: an.time,
           center: same ? ((an.ang / (360 / nn)) % nn + nn) % nn : 0 };
         if (fx) s.fx = fx;
-        svg.innerHTML = render(s);
+        // a full redraw only while something besides the pulse changes; a settled ring updates two attributes
+        if (moving || fx || dirty || hadFx || !pulseEl) {
+          svg.innerHTML = render(s);
+          pulseEl = svg.querySelector("#kn-pulse");
+          dirty = false; hadFx = !!fx;
+        } else {
+          const p = pulseAt(s.vis, s.time);
+          pulseEl.setAttribute("r", p.r); pulseEl.setAttribute("opacity", p.o);
+        }
         moving = true;      // the idle pulse keeps the loop alive while the ring is up
       }
     }
@@ -233,7 +248,7 @@
       prev = cur; cur = st; an.heat = []; an.vis = 0;
       seq = { kind: "level", at: performance.now(), dir: st.page > prev.page ? 1 : -1 };
     } else cur = st;
-    ackSeq = st.seq; ackFrames = 0;
+    ackSeq = st.seq; ackFrames = 0; dirty = true;
     kick();
   });
 
@@ -241,7 +256,7 @@
     if (!shown) { bridge.send("closed", { frames: 0, slow: 0, maxGap: 0 }); return; }
     prev = null;
     seq = { kind: "close", at: performance.now(), dir: -1 };
-    ackSeq = m && m.seq; ackFrames = 0;
+    ackSeq = m && m.seq; ackFrames = 0; dirty = true;
     kick();
   });
 

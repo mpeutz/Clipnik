@@ -76,10 +76,9 @@ class WebRing {
 		; its own ~LButton hotkeys, which a disabled window does not affect.
 		g.Opt("+Disabled")
 
-		dataDir := A_Temp "\Clipnik\wv2ring"   ; its own profile: these browser arguments differ from WebHost's
+		dataDir := A_Temp "\Clipnik\wv2"   ; the same folder and options as WebHost: one browser for the ring and the windows
 		DirCreate(dataDir)
-		opts := {AdditionalBrowserArguments: "--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding"}
-		env := WebView2.CreateEnvironmentAsync(opts, dataDir, "", A_WorkingDir "\lib\vendor\WebView2\WebView2Loader.dll").await()
+		env := WebView2.CreateEnvironmentAsync(WebHost.EnvOptions(), dataDir, "", A_WorkingDir "\lib\vendor\WebView2\WebView2Loader.dll").await()
 		ctrl := env.CreateCoreWebView2ControllerAsync(g.Hwnd).await()
 		ctrl.DefaultBackgroundColor := 0              ; {A,R,G,B} all zero: fully transparent
 		try ctrl.ShouldDetectMonitorScaleChanges := false
