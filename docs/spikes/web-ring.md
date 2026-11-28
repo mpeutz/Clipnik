@@ -52,3 +52,15 @@ The open time is measured from the moment `Ring.Pick` starts to the moment the p
 - The window is sized once at startup. Moving to a monitor with a different scale needs a restart.
 - The page uses the Knurl accent (orange) and follows light or dark from Clipnik's theme, but not a custom accent.
 - The ring's browser has its own profile (`%TEMP%\Clipnik\wv2ring`), so it runs as a separate set of processes from History and Organizer. A real build would share one.
+
+## Result (2026-11-28)
+
+Measured on one Windows machine, after the warm-up, focus and shared-browser fixes:
+
+- Opens: median 11.5 ms, p95 20.6 ms over 31 opens. The first open after start is no slower.
+- Smoothness: 60 fps, with at most one frame over 25 ms per open.
+- Focus and clicks: no focus loss, and clicks outside the ring reach the app below.
+- Look: no black box or flash.
+- Memory: about 350 MB private, levelling off, for the ring, History and Organizer in one browser.
+
+Speed and focus pass. Memory is the open cost.
