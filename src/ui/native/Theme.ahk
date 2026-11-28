@@ -115,7 +115,9 @@ class Theme {
 	; be in light mode, and a custom accent skips LegibleAccent altogether, so the palette accent can be
 	; a mid-dark blue sitting on a near-black taskbar. Steps the accent toward white (dark taskbar) or
 	; black (light one) until it clears TrayContrast, so the hue is kept and only the legibility moves.
-	static TrayContrast := 4.5
+	; The bar is low because only the icon's small satellite dot takes the tint, and the dot has a dark
+	; outline of its own: it only has to stand apart from the taskbar, so Knurl's orange passes untouched.
+	static TrayContrast := 2.0
 	static TrayBgDark := 0x202020, TrayBgLight := 0xF3F3F3
 
 	static TrayTint(accent?, dark?) {
@@ -295,7 +297,7 @@ class Theme {
 		try Theme.drawn.Delete(hwnd)
 	}
 
-	; The app icon with its purple repainted in the accent: returns an HICON (cached per file, size and accent)
+	; The app icon with its orange satellite dot repainted in the accent: returns an HICON (cached per file, size and accent)
 	; for TraySetIcon("HICON:*" h) and Picture controls. Falls back to 0 when anything goes wrong.
 	; Works on the icon's own 32-bit color bitmap (GDI+'s HICON conversion drops the alpha channel and leaves a
 	; dark fringe around anti-aliased edges).
@@ -334,11 +336,11 @@ class Theme {
 		return Theme.iconCache[key] := h
 	}
 
-	; repaints the icon's purple (body, lit crescent, shading) in rgb: every purple pixel takes the accent's hue and
-	; saturation and keeps its lightness relative to the body purple, so the two tones survive. White and gray stay.
+	; repaints the icon's orange (the satellite dot and its glow) in rgb: every orange pixel takes the accent's hue and
+	; saturation and keeps its lightness relative to the dot orange, so the glow's falloff survives. The metal C stays.
 	; bits: count BGRA pixels. An icon without an alpha channel (all alpha 0) is recolored wherever its colors are.
 	static Recolor(bits, count, rgb) {
-		static bodyL := 0.6255   ; lightness of the body purple #8440FF
+		static bodyL := 0.5843   ; lightness of the dot orange #FF6A2B
 		acc := Theme.ToHsl(rgb)
 		hasAlpha := false
 		loop count
@@ -351,7 +353,7 @@ class Theme {
 			if hasAlpha && !NumGet(p, 3, "UChar")
 				continue
 			hsl := Theme.ToHsl((NumGet(p, 2, "UChar") << 16) | (NumGet(p, 1, "UChar") << 8) | NumGet(p, 0, "UChar"))
-			if hsl[2] < 0.25 || hsl[1] < 230 || hsl[1] > 300   ; not purple
+			if hsl[2] < 0.5 || (hsl[1] > 40 && hsl[1] < 345)   ; not orange
 				continue
 			l := hsl[3]
 			nl := l <= bodyL ? acc[3] * l / bodyL : acc[3] + (1 - acc[3]) * (l - bodyL) / (1 - bodyL)

@@ -1976,7 +1976,7 @@ changeIcon() {
 	}
 }
 
-; tray icon with its purple in the accent color when the file can be recolored, the plain file otherwise.
+; tray icon with its orange satellite dot in the accent color when the file can be recolored, the plain file otherwise.
 ; Loaded at the system's small and large icon sizes so the tray gets the .ico's hand-drawn small artwork.
 ; The tray sits on the taskbar rather than on one of our surfaces, so it takes Theme.TrayTint (the accent
 ; lifted clear of the taskbar background); title bars and Alt+Tab stay on the app accent. The icon cache

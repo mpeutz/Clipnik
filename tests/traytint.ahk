@@ -25,15 +25,15 @@ check(cond, msg) {
 
 ; AHK variable names are case-insensitive, so these must not collide with the loop's "onDark"
 tbDark := 0x202020, tbLight := 0xF3F3F3
-target := 4.5
+target := Theme.TrayContrast
 
 ; a known-good reference: pure black on pure white is 21:1
 check(Round(Theme.ContrastRatio(0x000000, 0xFFFFFF), 1) = 21.0, "ContrastRatio black on white is 21:1")
 check(Round(Theme.ContrastRatio(0xFFFFFF, 0xFFFFFF), 1) = 1.0, "ContrastRatio white on white is 1:1")
-check(Theme.ContrastRatio(0x4270C4, tbDark) < target, "the reported accent really does fail on a dark taskbar")
+check(Theme.ContrastRatio(0x1A237E, tbDark) < target, "a navy accent really does fail on a dark taskbar")
 
 ; the point of the feature: whatever the accent, the tray tint is legible on the taskbar it lands on
-accents := [0x4270C4, 0x000000, 0xFFFFFF, 0xFF0000, 0x00A000, 0x0078D4, 0x8440FF]
+accents := [0x4270C4, 0x1A237E, 0x000000, 0xFFFFFF, 0xFF0000, 0x00A000, 0x0078D4, 0xFF6A2B]
 for a in accents {
 	for onDark in [true, false] {
 		tint := Theme.TrayTint(a, onDark)
@@ -48,7 +48,8 @@ check(Theme.TrayTint(0xFFFFFF, true) = 0xFFFFFF, "an accent that already passes 
 check(Theme.TrayTint(0x000000, false) = 0x000000, "a black accent on a light taskbar is returned unchanged")
 
 ; the tint follows the TASKBAR theme, not the app theme: the same accent differs between the two
-check(Theme.TrayTint(0x4270C4, true) != Theme.TrayTint(0x4270C4, false), "the two taskbar themes get different tints")
+check(Theme.TrayTint(0x1A237E, true) != Theme.TrayTint(0x1A237E, false), "the two taskbar themes get different tints")
+check(Theme.TrayTint(0xFF6A2B, true) = 0xFF6A2B && Theme.TrayTint(0xFF6A2B, false) = 0xFF6A2B, "Knurl orange is used as is on both taskbars")
 
 ; Detect() records the taskbar theme separately from the app theme
 Theme.Init("light", "4270C4")
