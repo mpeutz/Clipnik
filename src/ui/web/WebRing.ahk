@@ -22,7 +22,7 @@
 
 class WebRing {
 	static g := "", ctrl := "", core := "", env := "", tokens := []
-	static ready := false, creating := false, failed := false
+	static isReady := false, creating := false, failed := false
 	static seq := 0, posts := Map(), pickAt := 0, openSeq := 0, fgAtOpen := 0, closeTimer := ""
 	static W := 0, H := 0, k := 1, flip := false, onScreen := false
 	static openTimes := [], hoverTimes := [], closes := 0
@@ -32,7 +32,7 @@ class WebRing {
 		return (IsSet(ini_ringRenderer) && ini_ringRenderer = "web") && WebHost.Available()
 	}
 
-	static Ready() => WebRing.ready && WebRing.ctrl
+	static Ready() => WebRing.isReady && WebRing.ctrl
 
 	static WindowMode() {
 		global CONFIGURATION_FILE
@@ -281,7 +281,7 @@ WebRing_OnMessage(sender, args) {
 	cmd := msg.Has("cmd") ? msg["cmd"] : "", data := msg.Has("data") ? msg["data"] : ""
 	switch cmd {
 		case "ready":
-			WebRing.ready := true
+			WebRing.isReady := true
 			WebRing.Log("page ready")
 			SetTimer(() => WebRing.LogMemory(), -2000)
 		case "frame":
