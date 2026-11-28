@@ -246,9 +246,9 @@ Hud.Web := WebCard, Toast.Web := WebToast   ; SPIKE: web paste card and toasts, 
 Ring.Renderer := WebRing         ; SPIKE: the web ring, used only with [Advanced] RingRenderer=web
 WebRing.Log("start: RingRenderer=" ini_ringRenderer " (read from " A_ScriptDir "\settings.ini)")   ; SPIKE: proves which setting was picked up
 if (ini_ringRenderer = "web") {    ; SPIKE: load the web ring, paste card and toasts before their first use
-	SetTimer(WebRing_Prewarm, -1500)
-	SetTimer(WebCard.Prewarm.Bind(WebCard), -2200)
-	SetTimer(WebToast.Prewarm.Bind(WebToast), -2600)
+	SetTimer(WebRing_Prewarm, -200)    ; the ring first: until it is warm (about 1 s) an open falls back to the native ring
+	SetTimer(WebCard.Prewarm.Bind(WebCard), -1400)
+	SetTimer(WebToast.Prewarm.Bind(WebToast), -1800)
 }
 TrayCard.Init()
 
