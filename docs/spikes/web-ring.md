@@ -15,7 +15,7 @@ It is a measurement branch, not a feature. The native ring stays the default. No
 
 ## How to run it
 
-The switch is **Settings > Appearance > Style: Classic / Knurl / Plate** (`[Main] Style=knurl` or `Style=plate` in `settings.ini`). Clipnik offers a restart when it changes, because the overlays are set up at startup. Without a `Style` line, the older `[Advanced] RingRenderer=web` below still means Knurl.
+The switch is **Settings > Appearance > Style: Flat / Knurl / Plate** (`[Main] Style=flat`, `Style=knurl` (the default) or `Style=plate` in `settings.ini`). Clipnik offers a restart when it changes, because the overlays are set up at startup. Without a `Style` line, the older `[Advanced] RingRenderer=web` below still means Knurl.
 
 To measure the ring by hand:
 

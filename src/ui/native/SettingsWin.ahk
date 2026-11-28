@@ -492,7 +492,7 @@ class SettingsWin {
 		g := SettingsWin.g
 		SettingsWin.PageStart("appearance", TXT.SET_appearance)
 		themes := Map("system", 1, "dark", 2, "light", 3)
-		SettingsWin.Ddl("Style", TXT.SET_style, [TXT.SET_styleClassic, TXT.SET_styleKnurl, TXT.SET_stylePlate], ini_style = "plate" ? 3 : ini_style = "knurl" ? 2 : 1, TXT.SET_styleHint)
+		SettingsWin.Ddl("Style", TXT.SET_style, [TXT.SET_styleFlat, TXT.SET_styleKnurl, TXT.SET_stylePlate], ini_style = "plate" ? 3 : ini_style = "knurl" ? 2 : 1, TXT.SET_styleHint)
 		SettingsWin.Ddl("Theme", TXT.SET_theme, [TXT.SET_theme_system, TXT.SET_theme_dark, TXT.SET_theme_light], themes.Has(ini_theme) ? themes[ini_theme] : 1)
 		; accent: mode DDL, swatch, hex, pick
 		y := SettingsWin.Label(TXT.SET_accent, TXT.SET_accentHint)
@@ -644,7 +644,7 @@ class SettingsWin {
 		v["pst_k"] := SubStr(Trim(c["pst_k"].Value, "ESCXZAFH `t"), 1, 1)
 		for k in ["actmd_k", "hst_k", "org_k", "plugM_k", "Cfilep_K", "Cfolderp_K", "Cfiled_K", "hldClip_K", "onetime_k", "pitswp_k", "windows_copy_shortcut", "windows_cut_shortcut"]
 			v[k] := hv[k]
-		v["Style"] := ["classic", "knurl", "plate"][c["Style"].Value]
+		v["Style"] := ["flat", "knurl", "plate"][c["Style"].Value]
 		v["Theme"] := ["system", "dark", "light"][c["Theme"].Value]
 		v["Accent"] := (c["accentMode"].Value = 2 && Theme.ValidHex(c["accentHex"].Value)) ? StrUpper(c["accentHex"].Value) : ""
 		v["ToastPosition"] := c["ToastPosition"].Value = 2 ? "bottomright" : "cursor"

@@ -125,7 +125,7 @@ class WebHost {
 		return (IsSet(ini_ringRenderer) && ini_ringRenderer = "web") ? 1 : 0
 	}
 
-	; the web style in use: "knurl" or "plate", or "" when the native (Classic) UI is in use
+	; the web style in use: "knurl" or "plate", or "" when the native (Flat) UI is in use
 	static Style() {
 		global ini_style
 		if !WebHost.Knurl()
