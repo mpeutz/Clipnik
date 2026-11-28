@@ -1,4 +1,5 @@
-// ring.js - the Knurl ring for the web ring spike. Ported from the Knurl kit mockup.
+// ring.js - the Knurl ring for the web ring spike, ported from the Knurl kit mockup, and the Plate ring
+// (renderPlate, from the Plate kit) when the page is opened with ?style=plate.
 //
 // AutoHotkey (src/ui/web/WebRing.ahk) sends:
 //   state {seq, open, page, pages, hover, items[], title, sub, flip, dark}   every redraw of Ring.ahk
@@ -138,6 +139,86 @@
     return o.join("");
   }
 
+
+  // ---------- Plate: a machined disc with a solid core (light: aluminium + black core; dark: graphite + white core) ----------
+  // The labels, icons and keys sit on the wedges and the description is printed along the bottom of the rim, so
+  // there is no side list. Same wedge outline, staged open/close and pointer spring as Knurl.
+  const PLATE = document.documentElement.classList.contains("plate");   // set by bridge.js from ?style=plate
+  const PLL = { disc0: "#f3f4f4", disc1: "#d3d5d6", rim: "#a5a8ab", hi: "#ffffff", w0: "#fafaf9", w1: "#e3e4e4", ws: "#aeb1b4", dimF: "#dedfe0",
+    ink: "#1b1c1e", inkDim: "#a2a5a9", core: "#111214", coreFg: "#f3f3f2", coreSub: "#8f9296", coreLine: "#3a3b3e", print: "#7a7d82",
+    tick: "#9a9da1", screw0: "#eceded", screw1: "#c3c5c7", screwE: "#8a8d91", slot: "#4d5054", key: "#9a9da1", well: "#c4c6c8", sh: .3, mark: "#ff5a1f" };
+  const PLD = { disc0: "#3b3d41", disc1: "#25272a", rim: "#121314", hi: "#55585d", w0: "#3d3f43", w1: "#323438", ws: "#1a1b1d", dimF: "#2b2d30",
+    ink: "#e9eaeb", inkDim: "#6d7076", core: "#f1f1ef", coreFg: "#121314", coreSub: "#6b6e73", coreLine: "#c9cbcd", print: "#868a90",
+    tick: "#5f6368", screw0: "#55585c", screw1: "#2c2e31", screwE: "#111214", slot: "#0f1011", key: "#62666c", well: "#1c1d20", sh: .6, mark: "#ff6a2b" };
+  const PF = "Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', sans-serif", PM = "'Cascadia Mono', Consolas, monospace";
+  const arcP = (r, a0, a1) => `M${pt(P(r, a0))} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${pt(P(r, a1))}`;
+  // the core's LED blinks while nothing is hovered and is steady once something is
+  const ledAt = (vis, time) => f(vis > .5 ? 1 : .3 + .7 * (.5 + .5 * Math.cos(time * 2.6)));
+
+  function renderPlate(s) {
+    const C = LIGHT ? PLL : PLD, o = [], a = s.ang, fx = s.fx, DR = 186, TR0 = 153, TR1 = 158;
+    const hubT = fx ? ` opacity="${f(fx.ho)}" transform="scale(${f(fx.hs)})"` : "";
+    const discT = fx ? ` opacity="${f(fx.ho)}" transform="scale(${f(.86 + .14 * Math.min(1, fx.hs))})"` : "";
+    const about = (c, k) => `translate(${pt(c)}) scale(${f(k)}) translate(${f(-c[0])} ${f(-c[1])})`;
+    const wg = i => fx ? ` opacity="${f(fx.wo[i])}" transform="${about(P(105, i * s.step), fx.ws[i])}"` : "";
+    o.push(`<defs>
+      <radialGradient id="pl-disc" cx="42%" cy="30%" r="80%"><stop offset="0" stop-color="${C.disc0}"/><stop offset="1" stop-color="${C.disc1}"/></radialGradient>
+      <linearGradient id="pl-w" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="${C.w0}"/><stop offset="1" stop-color="${C.w1}"/></linearGradient>
+      <radialGradient id="pl-screw" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="${C.screw0}"/><stop offset="1" stop-color="${C.screw1}"/></radialGradient>
+      <filter id="pl-sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity="${C.sh}"/></filter>
+      <path id="pl-top" d="M-172 0 A172 172 0 0 1 172 0"/><path id="pl-bot" d="M-178 0 A178 178 0 0 0 178 0"/></defs>`);
+    // the disc: rim, engraved rings, tick scale, printed type, screws and vent slots
+    o.push(`<g${discT}>`);
+    o.push(`<circle r="${DR}" fill="url(#pl-disc)" stroke="${C.rim}" filter="url(#pl-sh)"/><circle r="${DR - 3}" fill="none" stroke="${C.hi}" stroke-opacity=".7"/>`);
+    o.push(`<circle r="${R1 + 3}" fill="${C.well}" opacity=".55"/><circle r="${TR1 + 6}" fill="none" stroke="${C.rim}" stroke-opacity=".6"/><circle r="${TR1 + 7}" fill="none" stroke="${C.hi}" stroke-opacity=".5"/>`);
+    let tk = "", tkM = "";
+    for (let d = 0; d < 360; d += 3) tk += `M${pt(P(TR0, d))}L${pt(P(TR1 - (d % 15 ? 2 : 0), d))}`;
+    for (let i = 0; i < s.n; i++) tkM += `M${pt(P(TR0 - 1, i * s.step))}L${pt(P(TR1 + 3, i * s.step))}`;
+    o.push(`<path d="${tk}" stroke="${C.tick}" stroke-width=".8"/><path d="${tkM}" stroke="${C.ink}" stroke-width="1.4" opacity=".7"/>`);
+    o.push(`<text font-family="${PM}" font-size="8" fill="${C.print}" letter-spacing="1.6"><textPath href="#pl-top" startOffset="50%" text-anchor="middle">${esc(s.serial)}</textPath></text>`);
+    [60, 120, 240, 300].forEach(d => { const [x, y] = P(171, d); o.push(`<circle cx="${f(x)}" cy="${f(y)}" r="4.6" fill="url(#pl-screw)" stroke="${C.screwE}" stroke-width=".8"/><path d="M${f(x - 2.8)} ${f(y)}h5.6" stroke="${C.slot}" stroke-width="1.1" transform="rotate(${d + 35} ${f(x)} ${f(y)})"/>`); });
+    [90, 270].forEach(d => { for (let j = -1; j <= 1; j++) { const dd = d + j * 3.4, [x, y] = P(171, dd); o.push(`<rect x="${f(x - 1.2)}" y="${f(y - 6.5)}" width="2.4" height="13" rx="1.2" fill="${C.slot}" opacity=".85" transform="rotate(${f(dd)} ${f(x)} ${f(y)})"/>`); } });
+    { const d = String(s.sub || ""), txt = d.length > 46 ? d.slice(0, 45) + "…" : d;
+      if (txt) o.push(`<text font-family="${PM}" font-size="8.6" fill="${s.idle ? C.print : C.ink}" letter-spacing="1" opacity="${f(fx ? fx.lo : 1)}"><textPath href="#pl-bot" startOffset="50%" text-anchor="middle">${esc(txt.toUpperCase())}</textPath></text>`); }
+    if (s.vis > .01) o.push(`<path d="M${pt(P(TR0 - 3, a))}L${pt(P(TR1 + 5, a))}" stroke="${C.mark}" stroke-width="2.2" stroke-linecap="round" opacity="${f(s.vis)}"/>`);
+    o.push(`</g>`);
+    // wedges: icon, name and key printed on each; the hovered one is stamped in the core colour and presses in a little
+    s.items.forEach((it, i) => {
+      if (fx && fx.wo[i] <= .005) return;
+      const h = s.heat[i], hot = h > .5, wp = wedge(i, s.n, R0 + 6, R1, 7, 3), [x, y] = P(105, i * s.step);
+      const ink = mix(it.dim ? C.inkDim : C.ink, C.coreFg, h);
+      o.push(`<g${wg(i)}><g transform="${about([x, y], 1 - .025 * h)}">`);
+      o.push(`<path d="${wp}" fill="${it.dim ? C.dimF : "url(#pl-w)"}" stroke="${C.ws}" stroke-width=".9"/>`);
+      if (h > .01) o.push(`<path d="${wp}" fill="${C.core}" opacity="${f(h)}"/>`);
+      o.push(`<g opacity="${f(it.dim ? .55 + .45 * h : 1)}">`);
+      const lab = String(it.nav ? (it.label || it.nav) : (it.short || it.label || "")).toUpperCase(), lb = lab.length > 10 ? lab.slice(0, 9) + "…" : lab;
+      const hasIc = !!(it.icon || it.nav), ly = hasIc ? y + 6 : y - 1;
+      if (hasIc) o.push(mark(it, x, y - 14, 15, ink));
+      o.push(T(x, ly, lb, `fill="${ink}" font-family="${PF}" font-size="${lb.length > 8 ? 9 : 10}" font-weight="700" letter-spacing=".6" text-anchor="middle"`));
+      if (!it.nav && it.key) {
+        const w = Math.max(16, 8 + 6.4 * String(it.key).length);
+        o.push(`<rect x="${f(x - w / 2)}" y="${f(ly + 5)}" width="${f(w)}" height="13" rx="1.5" fill="none" stroke="${hot ? C.coreSub : C.key}"/>`);
+        o.push(T(x, ly + 14.6, it.key, `fill="${ink}" font-family="${PM}" font-size="8.6" text-anchor="middle"`));
+      }
+      o.push(`</g>`);
+      if (it.active) { const [ax, ay] = P(R1 - 9, i * s.step); o.push(`<circle cx="${f(ax)}" cy="${f(ay)}" r="2.8" fill="${C.mark}"/>`); }
+      if (h > .01) { const [tx, ty] = P(R1 - 7, i * s.step); o.push(`<path d="M${f(tx)} ${f(ty + 2.5)}l3.2 -5h-6.4z" fill="${C.mark}" opacity="${f(h)}" transform="rotate(${f(i * s.step)} ${f(tx)} ${f(ty)})"/>`); }
+      o.push(`</g></g>`);
+    });
+    // the core: a solid puck with an engraved ring, a marker that turns to the pointer and an LED
+    o.push(`<g${hubT}>`);
+    o.push(`<circle r="${HUB + 2}" fill="${C.core}"/><circle r="${HUB - 5}" fill="none" stroke="${C.coreLine}"/>`);
+    o.push(`<g transform="rotate(${f(a * .35)})"><path d="${arcP(HUB - 9, 200, 250)}" stroke="${C.coreSub}" fill="none"/><path d="${arcP(HUB - 9, 20, 70)}" stroke="${C.coreSub}" fill="none"/></g>`);
+    o.push(`<g id="pl-led" opacity="${ledAt(s.vis, s.time)}"><circle cx="0" cy="-30" r="5" fill="${C.mark}" opacity=".25"/><circle cx="0" cy="-30" r="2.4" fill="${C.mark}"/></g>`);
+    const title = String(s.title || "").toUpperCase(), tt = title.length > 12 ? (s.hot && s.hot.short ? String(s.hot.short).toUpperCase() : title).slice(0, 12) : title;
+    o.push(T(0, 3, tt, `fill="${C.coreFg}" font-family="${PF}" font-size="${tt.length > 9 ? 10 : 12}" font-weight="700" letter-spacing=".6" text-anchor="middle"`));
+    const read = s.hot ? String(s.hover + 1).padStart(2, "0") + (s.hot.nav || !s.hot.key ? "" : " · " + s.hot.key) : String(s.page).padStart(2, "0") + " / " + String(s.pages).padStart(2, "0");
+    o.push(T(0, 17, read, `fill="${C.coreSub}" font-family="${PM}" font-size="8.6" letter-spacing=".6" text-anchor="middle"`));
+    o.push(`<path d="M0 -${HUB - 1}l-3.4 5.6h6.8z" fill="${C.mark}" opacity="${f(.35 + .65 * s.vis)}" transform="rotate(${f(a)})"/>`);
+    o.push(`</g>`);
+    return o.join("");
+  }
+
   // ---------- animation: show, level change and hide are staged (times in ms) ----------
   const SEQ = { hub: 210, w0: 50, stag: 30, wDur: 240, oStag: 14, oDur: 130, l0: 200, lDur: 220, hubOut: 170 };
   const clamp01 = t => Math.min(1, Math.max(0, t));
@@ -217,16 +298,18 @@
         const s = { items, n: nn, step: 360 / nn, hot: h, idle: !h, flip: cur.flip,
           title: h ? (h.nav ? h.label || h.nav : h.label) : src.title, sub: h ? (h.desc || "") : src.sub,
           heat: items.map((_, i) => same ? an.heat[i] || 0 : 0), ang: same ? an.ang : 0, vis: same ? an.vis : 0, time: an.time,
-          center: same ? ((an.ang / (360 / nn)) % nn + nn) % nn : 0 };
+          center: same ? ((an.ang / (360 / nn)) % nn + nn) % nn : 0,
+          hover: hv, page: src.page || 1, pages: src.pages || 1,
+          serial: "CLIPNIK  ·  " + (src.pages > 1 ? "PAGE " + (src.page || 1) + " OF " + src.pages : "RING") };
         if (fx) s.fx = fx;
         // a full redraw only while something besides the pulse changes; a settled ring updates two attributes
         if (moving || fx || dirty || hadFx || !pulseEl) {
-          svg.innerHTML = render(s);
-          pulseEl = svg.querySelector("#kn-pulse");
+          svg.innerHTML = PLATE ? renderPlate(s) : render(s);
+          pulseEl = svg.querySelector(PLATE ? "#pl-led" : "#kn-pulse");
           dirty = false; hadFx = !!fx;
         } else {
-          const p = pulseAt(s.vis, s.time);
-          pulseEl.setAttribute("r", p.r); pulseEl.setAttribute("opacity", p.o);
+          if (PLATE) pulseEl.setAttribute("opacity", ledAt(s.vis, s.time));
+          else { const p = pulseAt(s.vis, s.time); pulseEl.setAttribute("r", p.r); pulseEl.setAttribute("opacity", p.o); }
         }
         moving = true;      // the idle pulse keeps the loop alive while the ring is up
       }

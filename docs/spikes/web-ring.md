@@ -15,7 +15,7 @@ It is a measurement branch, not a feature. The native ring stays the default. No
 
 ## How to run it
 
-The switch is **Settings > Appearance > Style: Classic / Knurl** (`[Main] Style=knurl` in `settings.ini`). Clipnik offers a restart when it changes, because the overlays are set up at startup. Without a `Style` line, the older `[Advanced] RingRenderer=web` below still means Knurl.
+The switch is **Settings > Appearance > Style: Classic / Knurl / Plate** (`[Main] Style=knurl` or `Style=plate` in `settings.ini`). Clipnik offers a restart when it changes, because the overlays are set up at startup. Without a `Style` line, the older `[Advanced] RingRenderer=web` below still means Knurl.
 
 To measure the ring by hand:
 
@@ -97,3 +97,12 @@ Measured on one Windows machine, after the warm-up, focus and shared-browser fix
 - Memory: about 350 MB private, levelling off, for the ring, History and Organizer in one browser.
 
 Speed and focus pass. Memory is the open cost.
+
+## Plate
+
+Plate is a second web style (Plate kit: https://claude.ai/artifact/2atqqYd53F9HgmNXFqNSet): a light machined disc with a black core (graphite with a white core in dark mode), labels and keys printed on the wedges, the description along the bottom of the rim, and selection shown by flipping to the core colour with an orange dot. It reuses everything Knurl set up and only adds looks:
+
+- `[Main] Style=plate` sets `RingRenderer=web` like Knurl, so every host, fallback and timing above applies unchanged.
+- The overlays are opened with `?style=plate`; `bridge.js` turns that into `html.plate`. `ring.js` then draws `renderPlate` instead of the Knurl ring (no side list, so `WebRing.SetRegion` shows just the disc, r 214 with its shadow), and `ui/overlay/plate.css` restyles the paste card, toasts and tray card.
+- The window pages keep `html.knurl` and also get `html.plate` and `ui/common/plate-win.css` (added by `WebHost.ThemeScript` after the Knurl sheet, Settings included).
+- Native dialogs and fallbacks take a Plate palette in `Theme.ahk` (aluminium or graphite, orange accent), and the Settings title bar uses the Plate chrome colour.

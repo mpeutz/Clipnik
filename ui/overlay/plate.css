@@ -1,0 +1,96 @@
+/* plate.css - the Plate look for the web overlays (paste card, copy toasts, tray card), on top of knurl.css and
+   each page's own styles. Taken from the Plate kit design page. Every rule is under html.plate, which bridge.js
+   sets when the page is opened with ?style=plate, so with Knurl this file does nothing.
+   Light is Plate's own mode (machined aluminium, a black core); dark is the same drawing in graphite with a
+   white core. What is live flips to the core colour and gets a small orange marker. */
+html.plate {
+  --fg: #ebeced; --soft: #c1c4c8; --muted: #8b8f95; --faint: #5f6369;
+  --well: #1a1b1d; --line: #44474c; --hair: rgba(255,255,255,.07);
+  --silver-hi: #ffffff; --silver: #f1f1ef; --silver-lo: #d9dad8; --ink: #121314;
+  --glow: #ff6a2b; --glow-soft: rgba(255,106,43,.35); --edge: #0e0f10;
+  --raise1: #34363a; --raise2: #2a2c2f; --band-hi: #36383c; --pill-hi: #f1f1ef; --pill-lo: #f1f1ef;
+  --inset: rgba(0,0,0,.55); --drop: rgba(0,0,0,.5); --peek: rgba(0,0,0,.2); --bevel: rgba(255,255,255,.07);
+  --core: #f1f1ef; --core-fg: #121314; --core-soft: #6b6e73; --core-line: #c9cbcd;
+  --sel: #f1f1ef; --hatch-a: transparent;
+  --danger: #ff5d5d; --warn: #ffbe50;
+  --f-display: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", sans-serif;
+}
+html.plate[data-k="light"] {
+  --fg: #1b1c1e; --soft: #393b3f; --muted: #686b70; --faint: #9b9ea2;
+  --well: #d8d9da; --line: #b3b6b9; --hair: rgba(0,0,0,.09);
+  --silver-hi: #2a2b2e; --silver: #161719; --silver-lo: #0b0b0c; --ink: #f3f3f2;
+  --glow: #ff5a1f; --glow-soft: rgba(255,90,31,.32); --edge: #a9acaf;
+  --raise1: #f6f6f5; --raise2: #e2e3e3; --band-hi: #fafaf9; --pill-hi: #111214; --pill-lo: #111214;
+  --inset: rgba(0,0,0,.16); --drop: rgba(20,22,26,.28); --peek: rgba(0,0,0,.05); --bevel: rgba(255,255,255,.85);
+  --core: #111214; --core-fg: #f3f3f2; --core-soft: #8f9296; --core-line: #3a3b3e;
+  --sel: #111214;
+  --danger: #c42b1c; --warn: #b07a00;
+}
+
+/* shared parts: the core puck (no LED on the small ones), square caps and tags, black label tape */
+html.plate .knob { background: var(--core); color: var(--core-fg); box-shadow: 0 0 0 1px var(--edge), 0 0 0 2px var(--band-hi), 0 0 0 3px var(--line); }
+html.plate kbd { border-radius: 2px; background: var(--band-hi); border-color: var(--line); box-shadow: 0 1px 0 var(--line); }
+html.plate .chip { border-radius: 2px; background: none; border: 1px solid var(--line); padding: 3px 7px; }
+html.plate .chip i { border-radius: 1px; }
+html.plate .pill-silver { border-radius: 2px; color: var(--core-fg); background: var(--core); box-shadow: none; font: 600 10.5px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; padding: 5px 8px; }
+html.plate .pill-silver::before { content: "\25CF  "; color: var(--glow); }
+html.plate .pill-silver.danger { color: #fff; background: var(--danger); } html.plate .pill-silver.danger::before { color: #fff; }
+html.plate .pill-silver.warn { color: #1b1c1e; background: #ffbe50; } html.plate .pill-silver.warn::before { color: #1b1c1e; }
+html.plate .pill-silver.plain::before { content: none; }
+html.plate .well { border-radius: 3px; box-shadow: inset 0 1px 2px var(--inset), 0 1px 0 var(--bevel); }
+html.plate .swatch { border-radius: 2px; box-shadow: 0 0 0 1px var(--hair); }
+
+/* paste card: a cut-corner plate (the clipped background sits on ::before so the shadow survives),
+   the clip shows in a black display window */
+html.plate .pcard { border-radius: 0; border: 0; box-shadow: none; background: none; isolation: isolate; padding: 14px 18px 12px;
+  filter: drop-shadow(0 12px 18px var(--drop)) drop-shadow(0 0 1px var(--edge)); }
+html.plate .pcard::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--raise1), var(--raise2));
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+html.plate .pcard::after { content: ""; position: absolute; inset: 4px; z-index: -1; pointer-events: none; border: 1px solid var(--hair);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+html.plate .pcard .pos { font: 600 17px/1 var(--f-mono); } html.plate .pcard .pos small { font-size: 11px; }
+html.plate .pcard .clip.well:not(.img) { background: var(--core); color: var(--core-fg); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--core-line), 0 1px 0 var(--bevel); }
+html.plate .pcard .clip .swatch { box-shadow: 0 0 0 1px var(--core-soft); }
+html.plate .pcard .clip.img { border-radius: 2px; } html.plate .pcard .clip.img img { border-radius: 1px; }
+html.plate .pcard .roll .clip::after { border-radius: 2px; box-shadow: inset 0 0 0 1px var(--glow), inset 3px 0 0 var(--glow); }
+html.plate .pcard .peek { border-radius: 0; margin: 0 14px; }
+html.plate .pcard .peek.up { box-shadow: inset 0 1px 0 var(--hair); } html.plate .pcard .peek.dn { box-shadow: inset 0 -1px 0 var(--hair); }
+html.plate .pcard .peek i { border-radius: 1px; }
+html.plate .pcard .search .ic, html.plate .pcard .head .pin .ic { color: var(--glow); }
+html.plate .pcard .hl .knob.danger { box-shadow: 0 0 0 1px var(--danger), 0 0 0 2px var(--band-hi), 0 0 0 3px var(--danger); }
+html.plate .pcard .rows .row.check kbd { color: var(--core-fg); background: var(--core); border-color: var(--core); box-shadow: inset 0 -2px 0 var(--glow); }
+
+/* copy toasts: short cut-corner plates; on arrival they slide out from the left and an orange line sweeps the bottom */
+html.plate #stack { filter: drop-shadow(0 8px 12px var(--drop)) drop-shadow(0 0 1px var(--edge)); }
+html.plate .toast { border: 0; border-radius: 0; box-shadow: none; padding: 0 14px 0 6px;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+html.plate .toast .ch { border-radius: 2px; font: 500 10px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; padding: 4px 6px; }
+html.plate .toast .act { border-radius: 2px; color: var(--core-fg); background: var(--core); }
+html.plate .toast .knob, html.plate .toast.warn .knob, html.plate .toast.danger .knob, html.plate .toast.in .knob { animation: none; box-shadow: 0 0 0 1px var(--edge), 0 0 0 2px var(--band-hi), 0 0 0 3px var(--line); }
+html.plate .toast.warn .knob { background: var(--warn); color: #1b1c1e; }
+html.plate .toast.danger .knob { background: var(--danger); color: #fff; }
+html.plate .toast.in::before { display: none; }
+html.plate .toast.in::after { inset: auto 0 0 0; height: 2px; padding: 0; border-radius: 0; -webkit-mask: none; mask: none; }
+html.plate .toast.in { animation-name: toastInPlate; animation-duration: .42s; }
+html.plate #stack.corner .toast.in { animation-name: toastInPlateCorner; }
+@keyframes toastInPlate { from { opacity: 0; transform: translateX(-14px); clip-path: polygon(0 0, 0 0, 0 100%, 0 100%, 0 100%, 0 0); } }
+@keyframes toastInPlateCorner { from { opacity: 0; transform: translateX(14px); clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%, 100% 100%, 100% 0); } }
+
+/* tray card: a cut-corner plate; the hovered row flips to the core colour with an orange dot */
+html.plate .tc { border-radius: 0; border: 0; background: linear-gradient(180deg, var(--raise1), var(--raise2));
+  box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 var(--bevel);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+html.plate .r { border-radius: 2px; }
+html.plate .r .ck { color: var(--glow); text-shadow: none; }
+html.plate .r.hov, html.plate .r.open, html.plate[data-k="light"] .r.hov, html.plate[data-k="light"] .r.open { background: var(--core); color: var(--core-fg); }
+html.plate .r.hov .k, html.plate .r.open .k, html.plate .r.hov .chev, html.plate .r.open .chev { color: var(--core-soft); }
+html.plate .r.hov::before { left: auto; right: 4px; top: 50%; bottom: auto; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; box-shadow: none; }
+html.plate .r.hov:has(.k)::before, html.plate .r.hov:has(.chev)::before { display: none; }
+html.plate .r.head b { font-family: var(--f-display); letter-spacing: .06em; text-transform: uppercase; font-size: 12px; }
+html.plate .r.icon .kb { border-radius: 50%; background: var(--band-hi); color: var(--soft); box-shadow: 0 0 0 1px var(--line), 0 1px 0 var(--bevel); }
+html.plate .r.icon.on .kb { background: var(--core); color: var(--core-fg); box-shadow: 0 0 0 1px var(--edge), 0 0 0 2px var(--band-hi), 0 0 0 3px var(--line); }
+html.plate .r.icon.on .lb { color: var(--fg); }
+html.plate .r.icon.hov { background: none; }
+html.plate .r.icon.hov .kb { box-shadow: 0 0 0 1px var(--glow); color: var(--fg); }
+html.plate .r.icon.on.hov .kb { box-shadow: 0 0 0 1px var(--edge), 0 0 0 2px var(--band-hi), 0 0 0 3px var(--glow); color: var(--core-fg); }
+html.plate .rule, html.plate .sep { background: var(--line); }

@@ -192,7 +192,7 @@ class WebSettings {
 		p["pick"] := TXT.SET_pick
 		pos := WebSettings.Row("pos", "pos", TXT.SET_pinnedPosition, TXT.SET_pinnedHint)
 		pos["x"] := "" ini_pstMode_X, pos["y"] := "" ini_pstMode_Y, pos["btn"] := TXT.SET_useCursor
-		rows := [WebSettings.Choice("Style", TXT.SET_style, [["classic", TXT.SET_styleClassic], ["knurl", TXT.SET_styleKnurl]], ini_style = "knurl" ? "knurl" : "classic", TXT.SET_styleHint)
+		rows := [WebSettings.Choice("Style", TXT.SET_style, [["classic", TXT.SET_styleClassic], ["knurl", TXT.SET_styleKnurl], ["plate", TXT.SET_stylePlate]], (ini_style = "knurl" || ini_style = "plate") ? ini_style : "classic", TXT.SET_styleHint)
 			, WebSettings.Choice("Theme", TXT.SET_theme, [["system", TXT.SET_theme_system], ["dark", TXT.SET_theme_dark], ["light", TXT.SET_theme_light]], themes.Has(ini_theme) ? ini_theme : "system")
 			, p
 			, WebSettings.Choice("MenuStyle", TXT.SET_menuStyle, [["ring", TXT.SET_menuRing], ["list", TXT.SET_menuList]], ini_menuStyle = "list" ? "list" : "ring", TXT.SET_menuStyleHint)
@@ -256,7 +256,7 @@ class WebSettings {
 		for k, hv in WebSettings.hk
 			v[k] := hv
 		pick := (k, allowed, d) => WebSettings.OneOf(String(get(k)), allowed, d)
-		v["Style"] := pick("Style", ["classic", "knurl"], "knurl")
+		v["Style"] := pick("Style", ["classic", "knurl", "plate"], "knurl")
 		v["Theme"] := pick("Theme", ["system", "dark", "light"], "system")
 		hex := String(get("accentHex"))
 		v["Accent"] := (get("accentMode") = "custom" && Theme.ValidHex(hex)) ? StrUpper(hex) : ""
@@ -416,13 +416,16 @@ WebSettings_OnMessage(cmd, data, host) {
 	}
 }
 
-; the title bar in the Knurl chrome color instead of the accent (Windows 11; older Windows ignores it)
+; the title bar in the Knurl (or Plate) chrome color instead of the accent (Windows 11; older Windows ignores it)
 WebSettings_Caption(*) {
 	if !WebSettings.host
 		return
 	hwnd := WebSettings.host.g.Hwnd
 	; COLORREF 0x00BBGGRR: chrome, caption text, border (Knurl dark / light)
-	c := Theme.IsDark ? [0x1C1817, 0xC3BCB8, 0x13100F] : [0xEBE8E6, 0x463F3B, 0xCCC7C4]
+	if (WebHost.Style() = "plate")
+		c := Theme.IsDark ? [0x201D1C, 0xC8C4C1, 0x100F0E] : [0xD9D8D6, 0x3F3B39, 0xAFACA9]
+	else
+		c := Theme.IsDark ? [0x1C1817, 0xC3BCB8, 0x13100F] : [0xEBE8E6, 0x463F3B, 0xCCC7C4]
 	try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 35, "UInt*", c[1], "UInt", 4)   ; DWMWA_CAPTION_COLOR
 	try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 36, "UInt*", c[2], "UInt", 4)   ; DWMWA_TEXT_COLOR
 	try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 34, "UInt*", c[3], "UInt", 4)   ; DWMWA_BORDER_COLOR

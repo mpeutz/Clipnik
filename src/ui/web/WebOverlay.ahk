@@ -117,7 +117,7 @@ class WebOverlay {
 		this.tokens.Push(core.WebMessageReceived(this.OnRaw.Bind(this)))
 		try this.tokens.Push(ctrl.GotFocus(this.OnFocus.Bind(this)))
 		this.ctrl := ctrl, this.core := core
-		core.Navigate("https://app.clipnik/" this.page)
+		core.Navigate("https://app.clipnik/" this.page WebHost.StyleQuery())   ; ?style=plate: the page adds html.plate
 	}
 
 	; rects: [[x, y, w, h], ...] in physical pixels inside the window; [] hides the window. "warm" shows one

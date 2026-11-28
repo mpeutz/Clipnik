@@ -82,14 +82,15 @@ load_Settings(all := false) {
 	ini_respectExclusion := IniRead(CONFIGURATION_FILE, "Main", "respectExclusionFormats", 1)
 	ini_searchUsesWindow := IniRead(CONFIGURATION_FILE, "Advanced", "SearchUsesWindow", 0)
 	ini_prewarmWebViews := IniRead(CONFIGURATION_FILE, "Advanced", "PrewarmWebViews", 1) ? 1 : 0
-	; [Main] Style=classic|knurl. Knurl draws the ring, paste card, toasts, tray card and Settings as web pages and
-	; gives every window the Knurl colors. Read once per run: the web overlays are set up at startup, so a change
+	; [Main] Style=classic|knurl|plate. Knurl and Plate draw the ring, paste card, toasts, tray card and Settings as
+	; web pages and give every window their colors (Plate is the Knurl pages plus ui/overlay/plate.css and
+	; ui/common/plate-win.css, and its own ring drawing). Read once per run: the web overlays are set up at startup, so a change
 	; takes effect after a restart. Without a Style line the older [Advanced] RingRenderer=web still means Knurl.
 	if !IsSet(ini_style) || ini_style = "" {
 		ini_style := IniRead(CONFIGURATION_FILE, "Main", "Style", "")
-		if (ini_style != "classic" && ini_style != "knurl")
+		if (ini_style != "classic" && ini_style != "knurl" && ini_style != "plate")
 			ini_style := IniRead(CONFIGURATION_FILE, "Advanced", "RingRenderer", "native") = "web" ? "knurl" : "classic"
-		ini_ringRenderer := ini_style = "knurl" ? "web" : "native"
+		ini_ringRenderer := (ini_style = "knurl" || ini_style = "plate") ? "web" : "native"
 	}
 	Rules.Load()
 	ini_trayMenu := IniRead(CONFIGURATION_FILE, "Main", "TrayMenu", "card") = "system" ? "system" : "card"

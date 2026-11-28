@@ -26,7 +26,13 @@
     document.documentElement.classList.toggle("dark", !!t.dark);
     document.documentElement.classList.toggle("light", !t.dark);
     if ("knurl" in t) document.documentElement.classList.toggle("knurl", !!t.knurl);   // SPIKE: Knurl look with RingRenderer=web
+    if ("plate" in t) document.documentElement.classList.toggle("plate", !!t.plate);   // Plate: Knurl pages plus plate-win.css
+    if (t.plate && !document.getElementById("plate_css")) {   // normally added by the host's document script already
+      const l = document.createElement("link"); l.id = "plate_css"; l.rel = "stylesheet"; l.href = "../common/plate-win.css"; document.head.appendChild(l);
+    }
   });
+  // the overlay pages (ring, card, toasts, tray) are opened with ?style=plate when the Plate style is in use
+  try { if (new URLSearchParams(location.search).get("style") === "plate") document.documentElement.classList.add("plate"); } catch (e) {}
   let isReady = false;
   const waiting = [];
   bridge.whenReady = (fn) => { if (isReady) fn(); else waiting.push(fn); };

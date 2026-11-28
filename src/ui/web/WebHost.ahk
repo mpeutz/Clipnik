@@ -118,16 +118,35 @@ class WebHost {
 		core.Navigate("https://app.clipnik/" this.page)
 	}
 
-	; SPIKE: with the web ring on, the pages take the Knurl look (ui/common/knurl-win.css, all under html.knurl)
+	; SPIKE: with the web ring on, the pages take the Knurl look (ui/common/knurl-win.css, all under html.knurl).
+	; Plate keeps html.knurl and adds html.plate plus ui/common/plate-win.css on top.
 	static Knurl() {
 		global ini_ringRenderer
 		return (IsSet(ini_ringRenderer) && ini_ringRenderer = "web") ? 1 : 0
 	}
 
+	; the web style in use: "knurl" or "plate", or "" when the native (Classic) UI is in use
+	static Style() {
+		global ini_style
+		if !WebHost.Knurl()
+			return ""
+		return (IsSet(ini_style) && ini_style = "plate") ? "plate" : "knurl"
+	}
+
+	; the query string the overlay pages (ring, card, toasts, tray) read their style from
+	static StyleQuery() => WebHost.Style() = "plate" ? "?style=plate" : ""
+
+	; adds a stylesheet from ui/ to the page once, with its file time in the URL so a cached page still gets it
+	static SheetJs(id, rel) {
+		v := ""
+		try v := FileGetTime(A_WorkingDir "\ui\" StrReplace(rel, "/", "\"), "M")
+		return "var " id "=function(){if(!document.head||document.getElementById('" id "'))return;var l=document.createElement('link');l.id='" id "';l.rel='stylesheet';l.href='https://app.clipnik/" rel "?v=" v "';document.head.appendChild(l);};if(document.head)" id "();else document.addEventListener('DOMContentLoaded'," id ",{once:true});"
+	}
+
 	; runs before the page's own scripts; <html> may not exist yet at that point, so it waits for it. The "theme"
 	; message sent on ready carries the same state, so the page is right even if this script is missed.
 	ThemeScript() {
-		body := "var d=document.documentElement;d.style.cssText+='" Theme.CssVars() "';d.classList.toggle('dark'," (Theme.IsDark ? "true" : "false") ");d.classList.toggle('light'," (Theme.IsDark ? "false" : "true") ");d.classList.toggle('knurl'," (WebHost.Knurl() ? "true" : "false") ");"
+		body := "var d=document.documentElement;d.style.cssText+='" Theme.CssVars() "';d.classList.toggle('dark'," (Theme.IsDark ? "true" : "false") ");d.classList.toggle('light'," (Theme.IsDark ? "false" : "true") ");d.classList.toggle('knurl'," (WebHost.Knurl() ? "true" : "false") ");d.classList.toggle('plate'," (WebHost.Style() = "plate" ? "true" : "false") ");"
 		; the Knurl sheet is also added from here, with its file time in the URL, so a page the browser cached from
 		; before the sheet existed still gets it
 		if (WebHost.Knurl() && !InStr(this.page, "settings/")) {   ; Settings has its own Knurl sheet
@@ -135,6 +154,9 @@ class WebHost {
 			try v := FileGetTime(A_WorkingDir "\ui\common\knurl-win.css", "M")
 			body .= "var k=function(){if(!document.head||document.getElementById('knurl-css'))return;var l=document.createElement('link');l.id='knurl-css';l.rel='stylesheet';l.href='https://app.clipnik/common/knurl-win.css?v=" v "';document.head.appendChild(l);};if(document.head)k();else document.addEventListener('DOMContentLoaded',k,{once:true});"
 		}
+		; Plate: its sheet goes on every page, Settings too, after the Knurl one so its rules win
+		if (WebHost.Style() = "plate")
+			body .= WebHost.SheetJs("plate_css", "common/plate-win.css")
 		return "(function f(){if(!document.documentElement){document.addEventListener('readystatechange',f,{once:true});return;}" body "})();"
 	}
 
@@ -143,7 +165,7 @@ class WebHost {
 		if !this.core
 			return
 		this.ctrl.DefaultBackgroundColor := WebHost.Wv2Color(Theme.Palette["surface"])
-		this.Post("theme", Map("vars", Theme.CssVars(), "dark", Theme.IsDark ? 1 : 0, "knurl", WebHost.Knurl()))
+		this.Post("theme", Map("vars", Theme.CssVars(), "dark", Theme.IsDark ? 1 : 0, "knurl", WebHost.Knurl(), "plate", WebHost.Style() = "plate" ? 1 : 0))
 	}
 
 	; ---------- messaging ----------
