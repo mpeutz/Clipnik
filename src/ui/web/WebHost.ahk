@@ -86,10 +86,20 @@ class WebHost {
 		return true
 	}
 
+	; SPIKE: with the web ring on, every page uses the ring's browser arguments, so History, Organizer and the ring
+	; share one browser (WebView2 shares it only between environments with the same folder and options).
+	; With the native ring, nothing changes: no extra arguments.
+	static EnvOptions() {
+		global ini_ringRenderer
+		if (IsSet(ini_ringRenderer) && ini_ringRenderer = "web")
+			return {AdditionalBrowserArguments: "--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding"}
+		return 0
+	}
+
 	Build() {
 		dataDir := A_Temp "\Clipnik\wv2"
 		DirCreate(dataDir)
-		env := WebView2.CreateEnvironmentAsync(0, dataDir, "", A_WorkingDir "\lib\vendor\WebView2\WebView2Loader.dll").await()
+		env := WebView2.CreateEnvironmentAsync(WebHost.EnvOptions(), dataDir, "", A_WorkingDir "\lib\vendor\WebView2\WebView2Loader.dll").await()
 		ctrl := env.CreateCoreWebView2ControllerAsync(this.g.Hwnd).await()
 		core := ctrl.CoreWebView2
 		s := core.Settings
@@ -101,14 +111,31 @@ class WebHost {
 		ctrl.DefaultBackgroundColor := WebHost.Wv2Color(Theme.Palette["surface"])
 		core.SetVirtualHostNameToFolderMapping("app.clipnik", A_WorkingDir "\ui", 1)       ; COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW
 		core.SetVirtualHostNameToFolderMapping("cache.clipnik", A_WorkingDir "\cache", 1)
+		core.SetVirtualHostNameToFolderMapping("icons.clipnik", A_WorkingDir "\icons", 1)       ; the lucide icon font (Settings nav)
 		core.AddScriptToExecuteOnDocumentCreatedAsync(this.ThemeScript()).await()
 		this.ctrl := ctrl, this.core := core
 		this.token := core.WebMessageReceived(this.OnWebMessage.Bind(this))
 		core.Navigate("https://app.clipnik/" this.page)
 	}
 
+	; SPIKE: with the web ring on, the pages take the Knurl look (ui/common/knurl-win.css, all under html.knurl)
+	static Knurl() {
+		global ini_ringRenderer
+		return (IsSet(ini_ringRenderer) && ini_ringRenderer = "web") ? 1 : 0
+	}
+
+	; runs before the page's own scripts; <html> may not exist yet at that point, so it waits for it. The "theme"
+	; message sent on ready carries the same state, so the page is right even if this script is missed.
 	ThemeScript() {
-		return "document.documentElement.style.cssText += '" Theme.CssVars() "';document.documentElement.classList.toggle('dark'," (Theme.IsDark ? "true" : "false") ");document.documentElement.classList.toggle('light'," (Theme.IsDark ? "false" : "true") ");"
+		body := "var d=document.documentElement;d.style.cssText+='" Theme.CssVars() "';d.classList.toggle('dark'," (Theme.IsDark ? "true" : "false") ");d.classList.toggle('light'," (Theme.IsDark ? "false" : "true") ");d.classList.toggle('knurl'," (WebHost.Knurl() ? "true" : "false") ");"
+		; the Knurl sheet is also added from here, with its file time in the URL, so a page the browser cached from
+		; before the sheet existed still gets it
+		if (WebHost.Knurl() && !InStr(this.page, "settings/")) {   ; Settings has its own Knurl sheet
+			v := ""
+			try v := FileGetTime(A_WorkingDir "\ui\common\knurl-win.css", "M")
+			body .= "var k=function(){if(!document.head||document.getElementById('knurl-css'))return;var l=document.createElement('link');l.id='knurl-css';l.rel='stylesheet';l.href='https://app.clipnik/common/knurl-win.css?v=" v "';document.head.appendChild(l);};if(document.head)k();else document.addEventListener('DOMContentLoaded',k,{once:true});"
+		}
+		return "(function f(){if(!document.documentElement){document.addEventListener('readystatechange',f,{once:true});return;}" body "})();"
 	}
 
 	ApplyTheme() {
@@ -116,7 +143,7 @@ class WebHost {
 		if !this.core
 			return
 		this.ctrl.DefaultBackgroundColor := WebHost.Wv2Color(Theme.Palette["surface"])
-		this.Post("theme", Map("vars", Theme.CssVars(), "dark", Theme.IsDark ? 1 : 0))
+		this.Post("theme", Map("vars", Theme.CssVars(), "dark", Theme.IsDark ? 1 : 0, "knurl", WebHost.Knurl()))
 	}
 
 	; ---------- messaging ----------

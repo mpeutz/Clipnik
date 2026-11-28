@@ -82,6 +82,13 @@ class TrayCard {
 	static Open(x := "", y := "") {
 		if TrayCard.isOpen
 			TrayCard.Close()
+		if WebTray.Use() {   ; SPIKE: with [Advanced] RingRenderer=web the Knurl card (WebTray.ahk) once it is warm
+			try {
+				WebTray.Open(x, y)
+				return
+			} catch as e
+				WebTray.ov.Fail("Open", e)
+		}
 		if (x = "") {
 			CoordMode("Mouse", "Screen")
 			MouseGetPos(&x, &y)
@@ -403,12 +410,15 @@ class TrayCard {
 }
 
 TrayMenu_IsOpen(*) {
-	return TrayCard.isOpen
+	return TrayCard.isOpen || WebTray.isOpen
 }
 
 TrayMenu_OnKey(key) {
 	k := RegExReplace(key, "^[~*$!^+#<>]*")
-	TrayCard.Key(k)
+	if WebTray.isOpen
+		WebTray.Key(k)
+	else
+		TrayCard.Key(k)
 }
 
 TrayMenu_Poll() {

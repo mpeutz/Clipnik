@@ -1,0 +1,50 @@
+<!doctype html>
+<html data-k="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Clipnik Tray Menu</title>
+  <!-- Web overlay spike: the tray menu card in the Knurl look, drawn in a see-through, never-focused overlay
+       (src/ui/web/WebTray.ahk). The host lays the cards out (every position comes from it), owns hover, keys and
+       clicks; this page only draws what it is sent. -->
+  <script src="../common/bridge.js"></script>
+  <link rel="stylesheet" href="../overlay/knurl.css">
+  <style>
+    .tc { position: absolute; border-radius: 12px; background: linear-gradient(180deg, var(--raise1), var(--raise2)); border: 1px solid var(--hair);
+      box-shadow: 0 0 0 1px var(--edge), 0 18px 40px var(--drop), inset 0 1px 0 rgba(255,255,255,.06); }
+    .tc.enter { animation: tcIn .14s cubic-bezier(.2,.9,.3,1.1) both; }
+    .tc.sub.enter { animation-name: tcSub; }
+    @keyframes tcIn { from { opacity: 0; transform: translateY(6px) scale(.985); } }
+    @keyframes tcSub { from { opacity: 0; transform: translateX(-4px); } }
+    .r { position: absolute; display: flex; align-items: center; gap: 8px; border-radius: 8px; color: var(--soft); font-size: 13px; white-space: nowrap; }
+    .r .t { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; padding-left: 10px; }
+    .r .ck { width: 26px; flex: 0 0 auto; text-align: center; color: var(--glow); text-shadow: 0 0 8px var(--glow-soft); font-size: 14px; }
+    .r .ck + .t { padding-left: 0; }
+    .r .k { font: 500 10.5px/1 var(--f-mono); color: var(--muted); padding-right: 10px; }
+    .r .chev { color: var(--muted); padding-right: 8px; font-size: 14px; }
+    .r.hov, .r.open { color: var(--fg); background: repeating-linear-gradient(45deg, var(--hatch-a, rgba(142,147,156,.18)) 0 1.2px, transparent 1.2px 5px), var(--sel, #2e3137); }
+    html[data-k="light"] .r.hov, html[data-k="light"] .r.open { background: repeating-linear-gradient(45deg, rgba(80,86,96,.2) 0 1.2px, transparent 1.2px 5px), #e2e4e8; }
+    .r.hov::before { content: ""; position: absolute; left: -8px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--glow); box-shadow: 0 0 10px var(--glow); }
+    .r.hov .chev, .r.open .chev { color: var(--fg); }
+    .r.head { gap: 10px; padding-left: 8px; }
+    .r.head b { font-weight: 600; color: var(--fg); }
+    .r.head .ch { margin-left: auto; margin-right: 8px; }
+    .r.icon { flex-direction: column; justify-content: center; gap: 5px; }
+    .r.icon .kb { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; color: var(--soft);
+      background: var(--raise1); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px var(--edge), 0 2px 5px var(--drop); }
+    .r.icon .lb { font-size: 10.5px; color: var(--muted); }
+    .r.icon.on .kb { color: var(--ink); background: radial-gradient(circle at 40% 35%, var(--silver-hi), var(--silver) 55%, var(--silver-lo)); box-shadow: 0 0 0 2px var(--edge), 0 0 12px var(--glow-soft); }
+    .r.icon.on .lb { color: var(--glow); }
+    .r.icon.hov { background: none; }
+    .r.icon.hov::before { display: none; }
+    .r.icon.hov .kb { box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px var(--glow), 0 0 12px var(--glow-soft); color: var(--fg); }
+    .r.icon.on.hov .kb { box-shadow: 0 0 0 2px var(--glow), 0 0 14px var(--glow); color: var(--ink); }
+    .r.icon.hov .lb { color: var(--fg); }
+    .rule, .sep { position: absolute; height: 1px; background: var(--line); }
+    .rule { opacity: .8; } .sep { opacity: .55; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script src="tray.js"></script>
+</body>
+</html>

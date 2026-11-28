@@ -12,6 +12,9 @@ class Ring {
 	static g := "", visible := false, isOpen := false, pages := [], page := 1, hover := -1
 	static cx := 0, cy := 0, sx := 0, sy := 0, held := false, openedAt := 0, pressZone := ""
 	static result := "", done := false, opts := "", prevAlpha := ""
+	static timingT0 := 0
+	static web := false   ; SPIKE: this open is drawn by WebRing (ui/ring/) instead of GDI+
+	static Renderer := ""  ; SPIKE: Clipnik.ahk sets it to WebRing at startup; tests load Ring.ahk alone
 
 	static Pick(items, opts := "") {
 		if Ring.isOpen
@@ -19,6 +22,21 @@ class Ring {
 		o := IsObject(opts) ? opts : {}
 		Ring.opts := o, Ring.pages := RingGeom.Pages(items), Ring.page := 1, Ring.hover := -1
 		Ring.result := "", Ring.done := false, Ring.pressZone := ""
+		; SPIKE: [Advanced] RingRenderer=web draws with the preloaded web overlay once it is ready; until then
+		; (or if it failed) this open is drawn natively and the overlay is started in the background
+		rend := Ring.Renderer
+		Ring.web := false
+		try {
+			Ring.web := IsObject(rend) && rend.Enabled() && rend.Ready()
+			if Ring.web
+				rend.Open()
+		} catch as e {
+			Ring.web := false
+			rend.Fail("Open", e)
+		}
+		if (!Ring.web && IsObject(rend) && rend.Enabled() && !rend.failed)   ; not warm yet: start it for the next open
+			SetTimer(rend.Prewarm.Bind(rend), -50)
+		Ring.timingT0 := Ring.Ms()
 		Ring.Window()
 		MouseGetPos(&mx, &my)
 		Theme.WorkAreaAt(mx, my, &l, &t, &r, &b)
@@ -53,7 +71,12 @@ class Ring {
 			Ring.done := true
 			SetTimer(Ring_Tick, 0)
 			Ring.BindKeys(false)
-			DllCall("ShowWindow", "Ptr", Ring.g.Hwnd, "Int", 0)
+			if Ring.web {   ; braces: without them the else below would belong to the try (AHK's try/else), not the if
+				try Ring.Renderer.Close()
+				catch as e
+					Ring.Renderer.Fail("Close", e)
+			} else
+				DllCall("ShowWindow", "Ptr", Ring.g.Hwnd, "Int", 0)
 			Ring.visible := false
 			if o.HasProp("dim") && o.dim
 				try WinSetTransparent(Ring.prevAlpha = "" ? "Off" : Ring.prevAlpha, o.dim)
@@ -88,6 +111,17 @@ class Ring {
 	}
 
 	static Present(st) {
+		if Ring.web {
+			try {
+				Ring.Renderer.Present(st, Ring.cx, Ring.cy, Ring.page, Ring.pages.Length)
+				Ring.visible := true
+				return
+			} catch as e {
+				; SPIKE: a web ring failure is logged and this open carries on natively
+				Ring.Renderer.Fail("Present", e)
+				Ring.web := false, Ring.visible := false
+			}
+		}
 		D := Ring.Side(st.s)
 		Ring.Start()
 		hbm := CreateDIBSection(D, D), hdc := CreateCompatibleDC(), obm := SelectObject(hdc, hbm)
@@ -99,7 +133,27 @@ class Ring {
 			DllCall("ShowWindow", "Ptr", Ring.g.Hwnd, "Int", 4)   ; SW_SHOWNOACTIVATE
 			Theme.Raise(Ring.g.Hwnd)   ; the window is reused, so the topmost band has to be re-claimed on every open
 			Ring.visible := true
+			if (IsObject(Ring.Renderer) && Ring.TimingLog())   ; SPIKE: the native ring's open time, to compare with webring.log
+				Ring.Renderer.Log(Format("native open: ring call -> window shown {:.1f} ms", Ring.Ms() - Ring.timingT0))
 		}
+	}
+
+	; SPIKE: [Advanced] RingTimingLog=1 logs native ring opens too, for a side-by-side with RingRenderer=web
+	static TimingLog() {
+		global CONFIGURATION_FILE
+		static v := ""
+		if (v = "")
+			try v := IniRead(CONFIGURATION_FILE, "Advanced", "RingTimingLog", 0) ? 1 : 0
+		return v = 1
+	}
+
+	; SPIKE: a millisecond clock with sub-millisecond resolution (QueryPerformanceCounter)
+	static Ms() {
+		static freq := 0
+		if !freq
+			DllCall("QueryPerformanceFrequency", "Int64*", &freq)
+		DllCall("QueryPerformanceCounter", "Int64*", &c := 0)
+		return c * 1000 / freq
 	}
 
 	static Choose(idx) {

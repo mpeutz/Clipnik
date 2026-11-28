@@ -136,7 +136,7 @@ global ini_MaxHistory := "", ini_ImageDaysToStore := ""
 		, chOrg_K := "", ini_startSearch := "", ini_revFormat2def := "", ini_pstMode_X := "", ini_pstMode_Y := "", ini_HisCloseOnInstaPaste := "", history_K := "", ini_ram_flush := "", ini_winClipjump := 1
 		, ini_monitorClipboard := 0, channel_K := "", pitswap_K := "", ini_Version := ""
 		, ini_theme := "system", ini_accent := "", ini_toastPosition := "cursor", ini_menuStyle := "ring", ini_respectExclusion := 1, ini_searchUsesWindow := 0
-		, ini_showPastingTip := 0, ini_instapasteWritesClipboard := 0, ini_winForPasteMode := 0, ini_priority := "N", IGNORE_GROUP := "ignoreGroup", ini_prewarmWebViews := 1, ini_trayMenu := "card"
+		, ini_showPastingTip := 0, ini_instapasteWritesClipboard := 0, ini_winForPasteMode := 0, ini_priority := "N", IGNORE_GROUP := "ignoreGroup", ini_prewarmWebViews := 1, ini_ringRenderer := "native", ini_style := "", ini_trayMenu := "card"
 global ini_limitMaxClips := "", ini_KeepSession := ""
 global new_limitMaxClips := "", new_MaxClips := "", new_Threshold := "", new_Quality := "", new_startSearch := "", new_revFormat2def := "", new_copyBeep := ""
 	, new_IsMessage := "", new_KeepSession := "", new_PreserveClipPos := "", new_winClipjump := "", new_default_pformat := "", new_DaysToStore := "", new_IsImageStored := ""
@@ -242,6 +242,16 @@ Hud.Init()
 ClipExclusion.Init()
 if ini_prewarmWebViews
 	SetTimer(WebHost_Prewarm, -3000)
+Hud.Web := WebCard, Toast.Web := WebToast   ; SPIKE: web paste card and toasts, also only with RingRenderer=web
+Ring.Renderer := WebRing         ; SPIKE: the web ring, used only with [Advanced] RingRenderer=web
+if (ini_ringRenderer = "web")
+	WebRing.Log("start: RingRenderer=" ini_ringRenderer " (read from " A_ScriptDir "\settings.ini)")   ; SPIKE: proves which setting was picked up
+if (ini_ringRenderer = "web") {    ; SPIKE: load the web ring, paste card and toasts before their first use
+	SetTimer(WebRing_Prewarm, -200)    ; the ring first: until it is warm (about 1 s) an open falls back to the native ring
+	SetTimer(WebCard.Prewarm.Bind(WebCard), -1400)
+	SetTimer(WebToast.Prewarm.Bind(WebToast), -1800)
+	SetTimer(WebTray.Prewarm.Bind(WebTray), -2400)
+}
 TrayCard.Init()
 
 loop
@@ -305,6 +315,9 @@ COMPATIBILITY
 if (isnewdb == 1) {
 	migrateHistory()
 }
+; also when the file already exists: a first start that stopped between opening the database and the
+; migration above leaves an empty data.db, and every later start then failed with "no such table: history"
+createHisTable()
 
 historyAddKindColumn()
 historyAddImageSizeColumns()
@@ -336,6 +349,7 @@ EmptyMem()
 lastClipboardTime := 0
 startUpComplete := 1
 OnExit(onExitHandler)
+OnExit(WebUi_Shutdown, -1)   ; SPIKE: close the WebView2 controllers before anything else when exiting or restarting
 
 return
 
@@ -945,7 +959,7 @@ manualClipboardTimer(*) {
 ; Esc closes either. Ctrl stays held throughout; releasing it pastes with the current format and closes the menu.
 Formatting(*) {
 	global
-	local kind, m, picked, letter, pre, trg, list
+	local kind, m, picked, letter, pre, trg, list, webCard
 	if !is_pstMode_active
 		return
 	kind := (temp_clipboard != "") ? ClipType.Of(CN.NG, realActive) : ""
@@ -959,10 +973,19 @@ Formatting(*) {
 		; Z, Esc and Enter close it: none of them is a format letter, so they fall through unchanged below
 		list := Hud.MenuFromRing(m.items, pre, ["Esc", pastemodekey.z, "Enter"])
 		picked := RegExReplace(Hud.Menu(list.items, list.keys, TXT.HUD_formatTitle), "^[~*$!^+#<>]*")
-	} else
-		picked := Ring.Pick(m.items, {prefix: pre, trigger: trg, triggerHotkey: pre pastemodekey.z
-			, dim: Hud.g.Hwnd, until: Formatting_Ended, idleTitle: curPformat != "" ? curPformat : TXT.HUD_formatOriginal
-			, idleSub: TXT.RNG_activeFormat})
+	} else {
+		webCard := IsObject(Hud.Web) && Hud.Web.shown   ; SPIKE: the web card fades itself; Hud.g is hidden then
+		if webCard
+			Hud.Web.Fade(true)
+		try {
+			picked := Ring.Pick(m.items, {prefix: pre, trigger: trg, triggerHotkey: pre pastemodekey.z
+				, dim: webCard ? 0 : Hud.g.Hwnd, until: Formatting_Ended, idleTitle: curPformat != "" ? curPformat : TXT.HUD_formatOriginal
+				, idleSub: TXT.RNG_activeFormat})
+		} finally {
+			if webCard
+				Hud.Web.Fade(false)
+		}
+	}
 	pasteLock_resume()
 	if !is_pstMode_active      ; Ctrl was released while the menu was open: the paste already happened
 		return
@@ -2225,6 +2248,12 @@ Receive_WM_COPYDATA(wParam, lParam, *) {
 #Include %A_ScriptDir%\lib\vendor\WebView2\WebView2.ahk
 #Include %A_ScriptDir%\lib\vendor\JSON.ahk
 #Include %A_ScriptDir%\src\ui\web\WebHost.ahk
+#Include %A_ScriptDir%\src\ui\web\WebRing.ahk
+#Include %A_ScriptDir%\src\ui\web\WebOverlay.ahk
+#Include %A_ScriptDir%\src\ui\web\WebCard.ahk
+#Include %A_ScriptDir%\src\ui\web\WebToast.ahk
+#Include %A_ScriptDir%\src\ui\web\WebSettings.ahk
+#Include %A_ScriptDir%\src\ui\web\WebTray.ahk
 #Include %A_ScriptDir%\src\ui\web\HistoryWin.ahk
 #Include %A_ScriptDir%\src\ui\web\HelpWin.ahk
 #Include %A_ScriptDir%\lib\pluginManager.ahk
