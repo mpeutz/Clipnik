@@ -25,9 +25,15 @@ class Ring {
 		; SPIKE: [Advanced] RingRenderer=web draws with the preloaded web overlay once it is ready; until then
 		; (or if it failed) this open is drawn natively and the overlay is started in the background
 		rend := Ring.Renderer
-		Ring.web := IsObject(rend) && rend.Enabled() && rend.Ready()
-		if Ring.web
-			rend.Open()
+		Ring.web := false
+		try {
+			Ring.web := IsObject(rend) && rend.Enabled() && rend.Ready()
+			if Ring.web
+				rend.Open()
+		} catch as e {
+			Ring.web := false
+			rend.Fail("Open", e)
+		}
 		else if (IsObject(rend) && rend.Enabled())
 			SetTimer(rend.Prewarm.Bind(rend), -50)
 		Ring.timingT0 := Ring.Ms()
@@ -66,7 +72,9 @@ class Ring {
 			SetTimer(Ring_Tick, 0)
 			Ring.BindKeys(false)
 			if Ring.web
-				Ring.Renderer.Close()
+				try Ring.Renderer.Close()
+				catch as e
+					Ring.Renderer.Fail("Close", e)
 			else
 				DllCall("ShowWindow", "Ptr", Ring.g.Hwnd, "Int", 0)
 			Ring.visible := false
@@ -104,9 +112,15 @@ class Ring {
 
 	static Present(st) {
 		if Ring.web {
-			Ring.Renderer.Present(st, Ring.cx, Ring.cy, Ring.page, Ring.pages.Length)
-			Ring.visible := true
-			return
+			try {
+				Ring.Renderer.Present(st, Ring.cx, Ring.cy, Ring.page, Ring.pages.Length)
+				Ring.visible := true
+				return
+			} catch as e {
+				; SPIKE: a web ring failure is logged and this open carries on natively
+				Ring.Renderer.Fail("Present", e)
+				Ring.web := false, Ring.visible := false
+			}
 		}
 		D := Ring.Side(st.s)
 		Ring.Start()

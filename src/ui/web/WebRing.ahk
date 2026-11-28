@@ -50,8 +50,7 @@ class WebRing {
 			WebRing.Build()
 			WebRing.Log("prewarm: overlay created in " Round(WebRing.Now() - t) " ms (window mode " WebRing.WindowMode() ")")
 		} catch as e {
-			WebRing.failed := true
-			WebRing.Log("prewarm FAILED: " e.Message " (" e.File ":" e.Line ") - falling back to the native ring")
+			WebRing.Fail("Prewarm", e)
 		}
 		WebRing.creating := false
 	}
@@ -265,6 +264,14 @@ class WebRing {
 			WebRing.Log("memory: could not read (" e.Message ")")
 	}
 
+	; a failure while the ring is in use: log it with where it happened, and stop using the web ring this run
+	static Fail(where, e) {
+		WebRing.failed := true, WebRing.isReady := false
+		try WebRing.SetRegion(false)
+		WebRing.Log("FAILED in " where ": " Type(e) " " e.Message " " e.Extra " (" e.File ":" e.Line ") - using the native ring from now on")
+		try WebRing.Log("  stack: " StrReplace(e.Stack, "`n", "`n  "))
+	}
+
 	static Log(text) {
 		try {
 			DirCreate(A_Temp "\Clipnik")
@@ -274,6 +281,12 @@ class WebRing {
 }
 
 WebRing_OnMessage(sender, args) {
+	try WebRing_Handle(args)
+	catch as e
+		WebRing.Fail("OnMessage", e)
+}
+
+WebRing_Handle(args) {
 	msg := ""
 	try msg := JSON.parse(args.WebMessageAsJson)
 	if !(msg is Map)
