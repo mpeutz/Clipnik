@@ -4,13 +4,24 @@ const TOPICS = [
   "start", "tasks", "vault", "reference-pastemode", "reference-actionmode", "reference-formats", "reference-rules",
   "reference-settings", "reference-plugins", "reference-shortcuts", "trouble", "about",
 ];
-const state = { topics: [], current: "", i18n: {}, reference: null, filter: "" };
+const state = { topics: [], current: "", i18n: {}, reference: null, filter: "", lang: "" };
 
-async function loadTopics() {
+// a translated topic lives in topics/<language file name>/<id>.html; any topic without one falls back to English
+async function fetchTopic(id, lang) {
+  if (lang && lang.toLowerCase() !== "english") {
+    try {
+      const res = await fetch("topics/" + encodeURIComponent(lang) + "/" + id + ".html");
+      if (res.ok) return res;
+    } catch (e) { /* no translation: use the English fragment */ }
+  }
+  return fetch("topics/" + id + ".html");
+}
+
+async function loadTopics(lang) {
   const out = [];
   for (const id of TOPICS) {
     try {
-      const res = await fetch("topics/" + id + ".html");
+      const res = await fetchTopic(id, lang);
       if (!res.ok) continue;
       const el = document.createElement("div");
       el.innerHTML = await res.text();
@@ -203,10 +214,19 @@ document.getElementById("doc").addEventListener("click", (e) => {
   bridge.send("open", a.href);
 });
 
-bridge.on("i18n", (m) => {
+bridge.on("i18n", async (m) => {
   state.i18n = m || {};
   const q = document.getElementById("q");
   if (state.i18n.HLP_search) q.placeholder = state.i18n.HLP_search;
+  // the topics were loaded in English before the host said which language is active; reload them translated
+  const lang = state.i18n.HLP_lang || "";
+  if (lang === state.lang) return;
+  state.lang = lang;
+  const topics = await loadTopics(lang);
+  if (lang !== state.lang || !topics.length) return;   // a newer i18n message won, or nothing loaded
+  state.topics = topics;
+  if (state.reference) for (const t of state.topics) fillReference(t.node);
+  show(state.current && state.topics.some((t) => t.id === state.current) ? state.current : state.topics[0].id);
 });
 // every topic gets its generated tables filled here, not just the one on screen, so a term that lives only
 // in a table (a hotkey, an action label, a format description) is searchable before its topic is ever opened

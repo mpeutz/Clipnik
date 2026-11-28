@@ -1,0 +1,36 @@
+<section data-title="快速入门" data-keywords="基础 频道 粘贴模式 堆栈 basics channels paste mode stack">
+  <h1>快速入门</h1>
+  <p>Clipnik 会保存你复制的所有内容。每次复制都会放到一个堆栈的顶部，粘贴模式会沿着这个堆栈逐个浏览，而不是只粘贴最新的剪辑。</p>
+  <h2>粘贴模式</h2>
+  <p>按住 <kbd>Ctrl</kbd> 再按 <kbd>V</kbd>。保持按住 <kbd>Ctrl</kbd>：每再按一次 <kbd>V</kbd> 前进一个剪辑，按
+    <kbd>C</kbd> 后退一个。指针旁的卡片会显示你当前所在的剪辑。松开 <kbd>Ctrl</kbd> 即粘贴它。</p>
+  <p>Clipnik 从最新的剪辑开始计数，所以<em>前进</em>是往堆栈更深处走，去到更早复制的内容；<em>后退</em>则是回到更新的内容。卡片和按键列表都统一使用这两个说法。</p>
+  <h2>频道</h2>
+  <p>剪辑存放在频道中，每个频道都是独立的堆栈。在粘贴模式中按 <kbd>上</kbd> 和 <kbd>下</kbd> 切换频道，频道管理器可以在频道之间移动剪辑。</p>
+
+  <h2>pit 频道</h2>
+  <p>pit 不是特殊功能，它只是一个恰好名为 <code>pit</code> 的普通频道，在你创建之前并不存在。在频道管理器中创建一个这个名字的频道后，只有一点变化：<strong>当 pit 是当前频道时，你复制的任何内容都不会进入剪贴板历史</strong>。剪辑仍然会进入 pit 自己的堆栈，你可以照常粘贴，但不会有任何记录写入历史数据库。</p>
+  <p>因此它适合那些你不想留下痕迹的复制：正要填入表单的密码，或者一批不想塞满历史记录的临时剪辑。“快捷键”页面上的 PitSwap 快捷键可以跳到 pit，再跳回你原来所在的频道，一键进入、一键离开。如果没有名为 <code>pit</code> 的频道，这个键只会提示找不到。</p>
+  <p>它与保险库正好相反（保险库有单独的主题）：pit 用于不想留痕的剪辑，保险库用于想永久保留的剪辑。</p>
+
+  <h2>圆环</h2>
+  <p>有两种方式会在指针处打开圆环：粘贴模式中按 <kbd>Z</kbd> 打开格式圆环，操作模式打开操作圆环。最多八个扇区围绕着中心，中心显示你所指向扇区的名称。条目更多时，第八个扇区是“更多”，用于翻页。</p>
+  <svg viewBox="0 0 220 220" width="220" height="220" style="max-width:100%;height:auto" role="img" aria-label="八个扇区环绕一个中心组成的圆环，指针被甩入其中一个扇区">
+    <g>
+      <path d="M78.0 19.5 A96 96 0 0 1 142.0 19.5 L123.4 72.3 A40 40 0 0 0 96.6 72.3 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M151.3 23.4 A96 96 0 0 1 196.6 68.7 L146.1 92.8 A40 40 0 0 0 127.2 73.9 Z" fill="var(--accent)" fill-opacity=".28" stroke="var(--accent)" stroke-width="2"/>
+      <path d="M200.5 78.0 A96 96 0 0 1 200.5 142.0 L147.7 123.4 A40 40 0 0 0 147.7 96.6 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M196.6 151.3 A96 96 0 0 1 151.3 196.6 L127.2 146.1 A40 40 0 0 0 146.1 127.2 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M142.0 200.5 A96 96 0 0 1 78.0 200.5 L96.6 147.7 A40 40 0 0 0 123.4 147.7 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M68.7 196.6 A96 96 0 0 1 23.4 151.3 L73.9 127.2 A40 40 0 0 0 92.8 146.1 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M19.5 142.0 A96 96 0 0 1 19.5 78.0 L72.3 96.6 A40 40 0 0 0 72.3 123.4 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M23.4 68.7 A96 96 0 0 1 68.7 23.4 L92.8 73.9 A40 40 0 0 0 73.9 92.8 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+    </g>
+    <circle cx="110" cy="110" r="36" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".22"/>
+    <path d="M110 110 L152 68" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <circle cx="110" cy="110" r="5" fill="var(--accent)"/>
+    <circle cx="152" cy="68" r="7" fill="none" stroke="var(--accent)" stroke-width="3"/>
+  </svg>
+  <p class="dim">将指针甩向一个扇区后松开按住的键，或点击扇区，或按下它的字母；<kbd>Esc</kbd> 关闭圆环。</p>
+  <p>更喜欢普通列表？在设置的“外观”页面把“菜单样式”设为“列表”，两者都会以列表形式显示在卡片上：按条目的字母选择，按 <kbd>Esc</kbd> 关闭。</p>
+</section>

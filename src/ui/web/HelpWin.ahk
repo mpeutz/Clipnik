@@ -54,12 +54,13 @@ class HelpWin {
 	}
 
 	static I18n() {
-		global TXT
+		global TXT, ini_LANG
 		keys := ["HLP_title", "HLP_search", "HLP_noMatch", "HLP_everyClip", "HLP_key", "HLP_action"
 			, "HLP_format", "HLP_appliesTo", "HLP_shortcut", "HLP_description", "HLP_notAvailable"]
 		m := Map()
 		for k in keys
 			m[k] := TXT.%k%
+		m["HLP_lang"] := ini_LANG   ; the page loads ui\help\topics\<ini_LANG>\*.html where a translation exists
 		HelpWin.host.Post("i18n", m)
 	}
 }

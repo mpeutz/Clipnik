@@ -1,0 +1,53 @@
+<section data-title="Erste Schritte" data-keywords="grundlagen kanäle einfügemodus stapel basics channels paste mode stack">
+  <h1>Erste Schritte</h1>
+  <p>Clipnik behält alles, was du kopierst. Jede Kopie kommt oben auf einen Stapel, und der Einfügemodus
+    geht diesen Stapel durch, statt nur den neuesten Clip einzufügen.</p>
+  <h2>Einfügemodus</h2>
+  <p>Halte <kbd>Strg</kbd> gedrückt und drücke <kbd>V</kbd>. Halte <kbd>Strg</kbd> weiter: Jedes weitere
+    <kbd>V</kbd> geht einen Clip weiter, <kbd>C</kbd> einen zurück. Die Karte beim Mauszeiger zeigt, bei
+    welchem Clip du bist. Lass <kbd>Strg</kbd> los, um ihn einzufügen.</p>
+  <p>Clipnik zählt ab dem neuesten Clip. <em>Weiter</em> heißt also tiefer in den Stapel, zu dem, was du
+    früher kopiert hast, und <em>zurück</em> heißt in Richtung des neuesten. Karte und Tastenlisten verwenden
+    durchgehend diese Wörter.</p>
+  <h2>Kanäle</h2>
+  <p>Clips liegen in Kanälen, also getrennten Stapeln. <kbd>Auf</kbd> und <kbd>Ab</kbd> wechseln im
+    Einfügemodus den Kanal, und der Kanal-Organizer verschiebt Clips zwischen ihnen.</p>
+
+  <h2>Der Pit</h2>
+  <p>Der Pit ist keine Sonderfunktion, sondern ein gewöhnlicher Kanal, der zufällig <code>pit</code> heißt,
+    und er existiert erst, wenn du ihn anlegst. Lege im Kanal-Organizer einen Kanal mit diesem Namen an, dann
+    ändert sich genau eines: <strong>Was du kopierst, während der Pit der aktive Kanal ist, landet nicht im
+    Zwischenablage-Verlauf</strong>. Der Clip kommt trotzdem auf den Stapel des Pits, du kannst ihn also wie
+    gewohnt einfügen, aber in die Verlaufsdatenbank wird nichts geschrieben.</p>
+  <p>Damit ist er der Ort für Kopien, die keine Spuren hinterlassen sollen: ein Passwort auf dem Weg in ein
+    Formular oder ein Schwung Wegwerf-Clips, die deinen Verlauf nicht vollstopfen sollen. Das PitSwap-Tastenkürzel
+    auf der Seite Tastenkürzel springt zum Pit und zurück zu deinem vorherigen Kanal, also eine Taste hinein und
+    eine hinaus. Ohne einen Kanal namens <code>pit</code> meldet diese Taste nur, dass sie keinen gefunden hat.</p>
+  <p>Er ist das Gegenstück zum Tresor, der ein eigenes Thema hat: Der Pit ist für Clips, von denen keine Spur
+    bleiben soll, der Tresor für Clips, die du für immer behalten willst.</p>
+
+  <h2>Die Ringe</h2>
+  <p>Zwei Dinge öffnen einen Ring beim Mauszeiger: <kbd>Z</kbd> im Einfügemodus öffnet den Formatring, und
+    der Aktionsmodus öffnet den Aktionsring. Bis zu acht Segmente liegen um eine Mitte, die das Segment nennt,
+    auf das du zeigst. Gibt es mehr Einträge, ist das achte Segment Mehr und blättert weiter.</p>
+  <svg viewBox="0 0 220 220" width="220" height="220" style="max-width:100%;height:auto" role="img" aria-label="Ein Ring aus acht Segmenten um eine Mitte; der Zeiger ist in ein Segment gezogen">
+    <g>
+      <path d="M78.0 19.5 A96 96 0 0 1 142.0 19.5 L123.4 72.3 A40 40 0 0 0 96.6 72.3 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M151.3 23.4 A96 96 0 0 1 196.6 68.7 L146.1 92.8 A40 40 0 0 0 127.2 73.9 Z" fill="var(--accent)" fill-opacity=".28" stroke="var(--accent)" stroke-width="2"/>
+      <path d="M200.5 78.0 A96 96 0 0 1 200.5 142.0 L147.7 123.4 A40 40 0 0 0 147.7 96.6 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M196.6 151.3 A96 96 0 0 1 151.3 196.6 L127.2 146.1 A40 40 0 0 0 146.1 127.2 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M142.0 200.5 A96 96 0 0 1 78.0 200.5 L96.6 147.7 A40 40 0 0 0 123.4 147.7 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M68.7 196.6 A96 96 0 0 1 23.4 151.3 L73.9 127.2 A40 40 0 0 0 92.8 146.1 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M19.5 142.0 A96 96 0 0 1 19.5 78.0 L72.3 96.6 A40 40 0 0 0 72.3 123.4 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+      <path d="M23.4 68.7 A96 96 0 0 1 68.7 23.4 L92.8 73.9 A40 40 0 0 0 73.9 92.8 Z" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-opacity=".22"/>
+    </g>
+    <circle cx="110" cy="110" r="36" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".22"/>
+    <path d="M110 110 L152 68" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <circle cx="110" cy="110" r="5" fill="var(--accent)"/>
+    <circle cx="152" cy="68" r="7" fill="none" stroke="var(--accent)" stroke-width="3"/>
+  </svg>
+  <p class="dim">Zieh zu einem Segment und lass die gehaltene Taste los, klicke ein Segment an oder drücke seinen Buchstaben; <kbd>Esc</kbd> schließt den Ring.</p>
+  <p>Lieber eine einfache Liste? Stelle in den Einstellungen auf der Seite Darstellung den Menüstil auf Liste,
+    dann öffnen sich beide als Liste auf der Karte: Drücke den Buchstaben eines Eintrags zum Auswählen,
+    <kbd>Esc</kbd> zum Schließen.</p>
+</section>
