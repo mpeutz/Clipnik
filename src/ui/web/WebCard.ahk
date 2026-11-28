@@ -39,13 +39,8 @@ class WebCard {
 			WebCard.pending[seq] := {at: Ring.Ms(), ax: ax, ay: ay, wl: wl, wt: wt, wr: wr, wb: wb}
 			ov.Post("state", d)
 			WebCard.shown := true
-			; wait briefly for the page's size, so the card is on screen (and GetPos is right) when Render returns;
-			; if it is late, the answer still places the card when it comes
-			t0 := A_TickCount
-			while WebCard.pending.Has(seq) && (A_TickCount - t0 < 80)
-				Sleep(1)
-			if WebCard.pending.Has(seq)
-				WebRing.Log("card: no size from the page within 80 ms (it will be placed when it answers)")
+			; no waiting for the answer here: the page's message is only handled once this thread returns (a wait
+			; measured 80 ms of pure delay on a real machine), so OnSize places the card a few ms later
 			return true
 		} catch as e {
 			ov.Fail("Render", e)
