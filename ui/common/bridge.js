@@ -25,6 +25,7 @@
     document.documentElement.style.cssText += t.vars || "";
     document.documentElement.classList.toggle("dark", !!t.dark);
     document.documentElement.classList.toggle("light", !t.dark);
+    if ("knurl" in t) document.documentElement.classList.toggle("knurl", !!t.knurl);   // SPIKE: Knurl look with RingRenderer=web
   });
   let isReady = false;
   const waiting = [];

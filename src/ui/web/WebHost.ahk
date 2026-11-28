@@ -118,11 +118,24 @@ class WebHost {
 		core.Navigate("https://app.clipnik/" this.page)
 	}
 
-	ThemeScript() {
+	; SPIKE: with the web ring on, the pages take the Knurl look (ui/common/knurl-win.css, all under html.knurl)
+	static Knurl() {
 		global ini_ringRenderer
-		; SPIKE: with the web ring on, the pages take the Knurl look (ui/common/knurl-win.css, all under html.knurl)
-		knurl := (IsSet(ini_ringRenderer) && ini_ringRenderer = "web") ? "document.documentElement.classList.add('knurl');" : ""
-		return knurl "document.documentElement.style.cssText += '" Theme.CssVars() "';document.documentElement.classList.toggle('dark'," (Theme.IsDark ? "true" : "false") ");document.documentElement.classList.toggle('light'," (Theme.IsDark ? "false" : "true") ");"
+		return (IsSet(ini_ringRenderer) && ini_ringRenderer = "web") ? 1 : 0
+	}
+
+	; runs before the page's own scripts; <html> may not exist yet at that point, so it waits for it. The "theme"
+	; message sent on ready carries the same state, so the page is right even if this script is missed.
+	ThemeScript() {
+		body := "var d=document.documentElement;d.style.cssText+='" Theme.CssVars() "';d.classList.toggle('dark'," (Theme.IsDark ? "true" : "false") ");d.classList.toggle('light'," (Theme.IsDark ? "false" : "true") ");d.classList.toggle('knurl'," (WebHost.Knurl() ? "true" : "false") ");"
+		; the Knurl sheet is also added from here, with its file time in the URL, so a page the browser cached from
+		; before the sheet existed still gets it
+		if (WebHost.Knurl() && !InStr(this.page, "settings/")) {   ; Settings has its own Knurl sheet
+			v := ""
+			try v := FileGetTime(A_WorkingDir "\ui\common\knurl-win.css", "M")
+			body .= "var k=function(){if(!document.head||document.getElementById('knurl-css'))return;var l=document.createElement('link');l.id='knurl-css';l.rel='stylesheet';l.href='https://app.clipnik/common/knurl-win.css?v=" v "';document.head.appendChild(l);};if(document.head)k();else document.addEventListener('DOMContentLoaded',k,{once:true});"
+		}
+		return "(function f(){if(!document.documentElement){document.addEventListener('readystatechange',f,{once:true});return;}" body "})();"
 	}
 
 	ApplyTheme() {
@@ -130,7 +143,7 @@ class WebHost {
 		if !this.core
 			return
 		this.ctrl.DefaultBackgroundColor := WebHost.Wv2Color(Theme.Palette["surface"])
-		this.Post("theme", Map("vars", Theme.CssVars(), "dark", Theme.IsDark ? 1 : 0))
+		this.Post("theme", Map("vars", Theme.CssVars(), "dark", Theme.IsDark ? 1 : 0, "knurl", WebHost.Knurl()))
 	}
 
 	; ---------- messaging ----------
