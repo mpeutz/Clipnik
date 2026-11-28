@@ -15,12 +15,14 @@ aboutClose(*) {
 	AboutWin.Close()
 }
 
+; a new language restarts Clipnik: windows and overlays that are already built keep the old texts until they are rebuilt
 updateLang(ctrl, *) {
 	global
+	if (ctrl.Text = "" || ctrl.Text = ini_LANG)
+		return
 	ini_LANG := ctrl.Text
-	TXT := Translations_load("languages/" ini_LANG ".txt")
-	Translations_apply()
 	ini_write("System", "Lang", ini_LANG, 0)
+	SetTimer(reloadClipjump, -300)   ; from a timer, so this DropDownList event returns first
 }
 
 reset(*) {
