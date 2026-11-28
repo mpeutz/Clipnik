@@ -75,6 +75,7 @@ class WebRing {
 		; disabled: a click on the ring must never give the WebView keyboard focus. Ring.ahk reads clicks through
 		; its own ~LButton hotkeys, which a disabled window does not affect.
 		g.Opt("+Disabled")
+		WebOverlay_NoBeep(g.Hwnd)   ; a click on a disabled window would ding (see WebOverlay.ahk)
 
 		dataDir := A_Temp "\Clipnik\wv2"   ; the same folder and options as WebHost: one browser for the ring and the windows
 		DirCreate(dataDir)
