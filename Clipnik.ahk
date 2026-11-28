@@ -243,6 +243,7 @@ ClipExclusion.Init()
 if ini_prewarmWebViews
 	SetTimer(WebHost_Prewarm, -3000)
 Ring.Renderer := WebRing         ; SPIKE: the web ring, used only with [Advanced] RingRenderer=web
+WebRing.Log("start: RingRenderer=" ini_ringRenderer " (read from " A_ScriptDir "\settings.ini)")   ; SPIKE: proves which setting was picked up
 if (ini_ringRenderer = "web")      ; SPIKE: load the web ring before its first use
 	SetTimer(WebRing_Prewarm, -1500)
 TrayCard.Init()
