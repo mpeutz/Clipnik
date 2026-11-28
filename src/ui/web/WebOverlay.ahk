@@ -16,16 +16,16 @@
 ; Used only with [Advanced] RingRenderer=web, like the web ring.
 
 class WebOverlay {
-	static env := ""
+	static envObj := ""
 
 	; one environment object for all overlays: same folder and options as WebHost, so one browser
 	static Env() {
-		if !WebOverlay.env {
+		if !WebOverlay.envObj {
 			dataDir := A_Temp "\Clipnik\wv2"
 			DirCreate(dataDir)
-			WebOverlay.env := WebView2.CreateEnvironmentAsync(WebHost.EnvOptions(), dataDir, "", A_WorkingDir "\lib\vendor\WebView2\WebView2Loader.dll").await()
+			WebOverlay.envObj := WebView2.CreateEnvironmentAsync(WebHost.EnvOptions(), dataDir, "", A_WorkingDir "\lib\vendor\WebView2\WebView2Loader.dll").await()
 		}
-		return WebOverlay.env
+		return WebOverlay.envObj
 	}
 
 	; https://files.clipnik/... for a file inside Clipnik's folder (thumbnails, vault images), else ""
