@@ -348,6 +348,7 @@ EmptyMem()
 lastClipboardTime := 0
 startUpComplete := 1
 OnExit(onExitHandler)
+OnExit(WebUi_Shutdown, -1)   ; SPIKE: close the WebView2 controllers before anything else when exiting or restarting
 
 return
 
