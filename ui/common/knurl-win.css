@@ -129,3 +129,26 @@ html.knurl .menu .sep { background: var(--line); }
 html.knurl .toast { background: var(--band); border: 1px solid var(--edge2); border-radius: 999px; padding: 8px 16px; box-shadow: 0 0 0 1px var(--edge), 0 10px 30px var(--drop), 0 0 14px var(--glow-soft); }
 html.knurl .empty { color: var(--kmuted); }
 html.knurl ::-webkit-scrollbar-thumb { background: var(--line); background-clip: padding-box; }
+
+/* help window */
+html.knurl .help .side { background: var(--panel); border-right: 1px solid var(--edge); }
+html.knurl .help .side .search { padding: 0 12px; margin: 12px 10px 6px; }
+html.knurl .help .side input { height: 34px; }
+html.knurl .help .list { padding: 4px 8px 12px; }
+html.knurl .help .list button { position: relative; color: var(--soft); border-radius: 10px; padding: 8px 12px; margin-bottom: 2px; }
+html.knurl .help .list button:hover { background: var(--khover); color: var(--fg); }
+html.knurl .help .list button.on { color: var(--fg); background: repeating-linear-gradient(45deg, var(--hatch-a) 0 1.2px, transparent 1.2px 5px), var(--sel); box-shadow: inset 0 0 0 1px var(--sel-ring); }
+html.knurl .help .list button.on::before { content: ""; position: absolute; left: -8px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--glow); box-shadow: 0 0 10px var(--glow); }
+html.knurl .help .list .count, html.knurl .help .list button.on .count { font: 11px var(--f-mono); color: var(--faint); }
+html.knurl .help .doc { padding: 24px 32px 60px; color: var(--soft); user-select: text; }
+html.knurl .help .doc h1 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-size: 24px; font-weight: 800; color: var(--fg); letter-spacing: -.005em; }
+html.knurl .help .doc h2 { font: 500 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--kmuted); margin: 26px 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+html.knurl .help .doc strong, html.knurl .help .doc b { color: var(--fg); font-weight: 600; }
+html.knurl .help .doc a { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--glow); }
+html.knurl .help .doc kbd { font: 500 11px/1 var(--f-mono); color: var(--fg); background: var(--well); border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; }
+html.knurl .help .doc code { font: 12px var(--f-mono); color: var(--fg); background: var(--well); border-radius: 4px; padding: 1px 5px; }
+html.knurl .help .doc table { border-radius: 10px; overflow: hidden; background: var(--well); box-shadow: inset 0 1px 3px var(--inset); }
+html.knurl .help .doc th { font: 500 10.5px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); border-bottom: 1px solid var(--line); padding: 9px 12px; }
+html.knurl .help .doc td { border-bottom: 1px solid var(--rowline); padding: 8px 12px; }
+html.knurl .help .doc tr:last-child td { border-bottom: 0; }
+html.knurl ::highlight(help-hit) { background: var(--glow); color: var(--ink); }
